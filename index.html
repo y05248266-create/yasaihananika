@@ -1,0 +1,2126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VEGGIE SORTER MASTER DX - 野菜分類パズル 48種完全版</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap');
+
+    :root {
+      --bg-dark: #0f172a;
+      --panel-bg: rgba(30, 41, 59, 0.88);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    body {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      background: radial-gradient(circle at 50% 0%, #1e293b 0%, #090d16 100%);
+      color: #f8fafc;
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 背景アニメーション */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image: 
+        linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 36px 36px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .fever-bg {
+      animation: feverPulse 1.2s infinite alternate;
+    }
+
+    @keyframes feverPulse {
+      0% { box-shadow: inset 0 0 40px rgba(250, 204, 21, 0.15); }
+      100% { box-shadow: inset 0 0 90px rgba(249, 115, 22, 0.45); }
+    }
+
+    /* カスタムスクロールバー */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+    /* アニメーション */
+    @keyframes popIn {
+      0% { transform: scale(0.7); opacity: 0; }
+      70% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.9); opacity: 1; }
+      100% { transform: translateY(-48px) scale(1.15); opacity: 0; }
+    }
+    .floating-text {
+      position: absolute;
+      pointer-events: none;
+      animation: floatUp 0.9s ease-out forwards;
+      z-index: 40;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.9);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px) rotate(-1deg); }
+      40% { transform: translateX(6px) rotate(1deg); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake { animation: shake 0.35s ease-in-out; }
+
+    @keyframes shipFlash {
+      0% { filter: brightness(1); transform: scale(1); }
+      50% { filter: brightness(2.2); transform: scale(1.12); }
+      100% { filter: brightness(1); transform: scale(1); }
+    }
+    .animate-ship { animation: shipFlash 0.4s ease-out; }
+
+    .glass-panel {
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .kbd-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+      border: 1px solid #64748b;
+      border-bottom-width: 3px;
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #f1f5f9;
+      min-width: 22px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .touch-btn:active {
+      transform: translateY(2px) scale(0.96);
+    }
+
+    ruby rt {
+      font-size: 0.58em;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body id="appBody">
+  <div class="bg-grid"></div>
+
+  <!-- 著作権表記 -->
+  <div class="fixed top-1 right-2 z-50 text-[10px] text-slate-400/40 pointer-events-none font-bold tracking-wider">
+    © t-suzuki | 生物育成の技術 教材ゲーム
+  </div>
+
+  <!-- ==================== ヘッダー ==================== -->
+  <header class="relative z-20 flex items-center justify-between px-3 py-1.5 bg-slate-900/90 border-b border-slate-700/70 shrink-0">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+        <i class="fa-solid fa-seedling text-white text-base"></i>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm sm:text-base font-black tracking-tight bg-gradient-to-r from-emerald-300 via-lime-200 to-amber-300 bg-clip-text text-transparent">
+            VEGGIE SORTER MASTER DX
+          </h1>
+          <span class="hidden md:inline-block text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold">
+            全48種・精密SVG版
+          </span>
+        </div>
+        <div class="flex items-center gap-1.5 text-[11px] text-amber-300 font-bold">
+          <i class="fa-solid fa-crown text-[10px]"></i>
+          <span id="equippedTitleDisplay">見習い農家</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ナビゲーションボタン群 -->
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <button onclick="openModal('modalEncyclopedia')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/50 text-emerald-200 text-xs font-extrabold transition cursor-pointer">
+        <i class="fa-solid fa-book-open"></i>
+        <span>野菜一覧<span class="hidden sm:inline">(48種)</span></span>
+        <span id="headerDexBadge" class="px-1.5 py-0.2 bg-emerald-500 text-slate-950 rounded-full text-[10px] font-black">0/48</span>
+      </button>
+
+      <button onclick="openModal('modalTitles')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-600/25 hover:bg-amber-600/40 border border-amber-500/50 text-amber-200 text-xs font-extrabold transition cursor-pointer">
+        <i class="fa-solid fa-trophy"></i>
+        <span>称号一覧</span>
+        <span id="headerTitleBadge" class="px-1.5 py-0.2 bg-amber-400 text-slate-950 rounded-full text-[10px] font-black">1/20</span>
+      </button>
+
+      <button onclick="openModal('modalRules')" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-600/25 hover:bg-sky-600/40 border border-sky-500/50 text-sky-200 text-xs font-extrabold transition cursor-pointer" title="ルール・輪作コンボ解説">
+        <i class="fa-solid fa-circle-question"></i>
+        <span class="hidden md:inline">攻略・科のコツ</span>
+      </button>
+
+      <button id="btnSound" onclick="toggleSound()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 flex items-center justify-center text-slate-200 transition cursor-pointer" title="BGM・効果音切替">
+        <i id="soundIcon" class="fa-solid fa-volume-high text-xs"></i>
+      </button>
+
+      <button id="btnPause" onclick="togglePause()" class="hidden w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 flex items-center justify-center text-slate-200 transition cursor-pointer" title="一時停止 (P)">
+        <i id="pauseIcon" class="fa-solid fa-pause text-xs"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== メインゲームエリア ==================== -->
+  <main class="relative z-10 flex-1 flex flex-col lg:flex-row items-stretch justify-center gap-2 p-2 overflow-hidden">
+
+    <!-- 左サイドバー：HOLD & スコア & 輪作履歴（デスクトップ） / 上部コンパクトバー（モバイル） -->
+    <aside class="flex lg:flex-col gap-2 lg:w-56 shrink-0 justify-between lg:justify-start">
+      <!-- HOLDボックス -->
+      <div class="glass-panel rounded-xl p-2 flex items-center lg:flex-col justify-between gap-2 flex-1 lg:flex-initial">
+        <div class="flex items-center justify-between w-full">
+          <span class="text-[11px] font-black tracking-wider text-sky-300 flex items-center gap-1">
+            <i class="fa-solid fa-box-archive"></i> HOLD (一時保管)
+          </span>
+          <span class="kbd-badge hidden sm:inline-flex">C / Shift</span>
+        </div>
+        <div id="holdSlot" onclick="holdVeggie()" class="w-16 h-16 lg:w-24 lg:h-24 rounded-xl bg-slate-950/70 border-2 border-dashed border-slate-600 flex flex-col items-center justify-center cursor-pointer hover:border-sky-400 transition relative">
+          <span class="text-[10px] text-slate-500 font-bold">EMPTY</span>
+        </div>
+        <div id="holdName" class="text-[11px] font-bold text-slate-300 text-center truncate w-full hidden lg:block">-</div>
+      </div>
+
+      <!-- スコア・ステータス -->
+      <div class="glass-panel rounded-xl p-2.5 flex-1 lg:flex-initial flex flex-col justify-center gap-1.5">
+        <div class="flex items-baseline justify-between">
+          <span class="text-[10px] font-bold text-slate-400">SCORE</span>
+          <span id="scoreDisplay" class="text-lg lg:text-2xl font-black text-white tabular-nums tracking-tight">0</span>
+        </div>
+        <div class="grid grid-cols-3 lg:grid-cols-2 gap-1.5 text-center">
+          <div class="bg-slate-950/60 rounded-lg p-1 border border-slate-800">
+            <div class="text-[9px] text-slate-400 font-bold">LEVEL</div>
+            <div id="levelDisplay" class="text-xs lg:text-sm font-black text-emerald-400">1</div>
+          </div>
+          <div class="bg-slate-950/60 rounded-lg p-1 border border-slate-800">
+            <div class="text-[9px] text-slate-400 font-bold">COMBO</div>
+            <div id="comboDisplay" class="text-xs lg:text-sm font-black text-amber-400">0</div>
+          </div>
+          <div class="bg-slate-950/60 rounded-lg p-1 border border-slate-800 col-span-1 lg:col-span-2">
+            <div class="text-[9px] text-slate-400 font-bold">出荷数 / ライフ</div>
+            <div class="flex items-center justify-center gap-2">
+              <span id="shippedDisplay" class="text-xs font-black text-sky-300">0箱</span>
+              <span id="lifeDisplay" class="text-xs font-black text-rose-400">♥♥♥</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 豊作フィーバーゲージ -->
+        <div class="mt-0.5">
+          <div class="flex justify-between text-[10px] font-black mb-0.5">
+            <span id="feverLabel" class="text-amber-300"><i class="fa-solid fa-fire"></i> 豊作ゲージ</span>
+            <span id="feverPercent" class="text-slate-300">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-700">
+            <div id="feverBar" class="h-full bg-gradient-to-r from-amber-500 via-orange-400 to-yellow-300 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 輪作コンボ履歴（デスクトップのみ） -->
+      <div class="hidden lg:flex glass-panel rounded-xl p-2.5 flex-col gap-1.5 flex-1 min-h-0">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-black text-lime-300"><i class="fa-solid fa-arrows-rotate"></i> 輪作出荷履歴</span>
+          <span class="text-[10px] text-slate-400">連続別科でボーナス!</span>
+        </div>
+        <div id="rotationHistory" class="flex flex-col gap-1 overflow-y-auto text-xs">
+          <div class="text-slate-500 text-[11px] text-center py-4">カゴに同じ科を5個積むと<br>出荷＆ボーナス発生！</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 中央メインプレイフィールド -->
+    <section class="relative flex-1 flex flex-col glass-panel rounded-2xl overflow-hidden border-2 border-slate-700/80 max-w-4xl w-full mx-auto">
+      
+      <!-- プレイフィールド上部：落下中の野菜情報バナー -->
+      <div class="flex items-center justify-between px-3 py-1.5 bg-slate-950/75 border-b border-slate-800 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-black text-slate-300">FALLING</span>
+          <span id="currentVeggieName" class="text-sm sm:text-base font-black text-white">スタート待機中</span>
+          <span id="currentVeggieHint" class="hidden sm:inline-block text-xs text-slate-400 truncate max-w-xs"></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnHintToggle" onclick="toggleHintMode()" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600/30 border border-indigo-400/50 text-indigo-200 hover:bg-indigo-600/50 transition cursor-pointer">
+            <i class="fa-solid fa-lightbulb"></i> ヒント: <span id="hintStatusText">ON</span>
+          </button>
+          <span id="modeBadge" class="px-2 py-0.5 rounded-full text-[11px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+            エンドレス
+          </span>
+        </div>
+      </div>
+
+      <!-- 落下エリア（5レーン） -->
+      <div id="playfield" class="relative flex-1 grid grid-cols-5 overflow-hidden select-none">
+        <!-- 5つのレーン背景とクリック判定 -->
+        <div onclick="selectLane(0)" class="lane-col border-r border-slate-800/70 hover:bg-white/[0.03] transition cursor-pointer relative" data-lane="0"></div>
+        <div onclick="selectLane(1)" class="lane-col border-r border-slate-800/70 hover:bg-white/[0.03] transition cursor-pointer relative" data-lane="1"></div>
+        <div onclick="selectLane(2)" class="lane-col border-r border-slate-800/70 hover:bg-white/[0.03] transition cursor-pointer relative" data-lane="2"></div>
+        <div onclick="selectLane(3)" class="lane-col border-r border-slate-800/70 hover:bg-white/[0.03] transition cursor-pointer relative" data-lane="3"></div>
+        <div onclick="selectLane(4)" class="lane-col hover:bg-white/[0.03] transition cursor-pointer relative" data-lane="4"></div>
+
+        <!-- ゴースト（落下予測ガイド） -->
+        <div id="ghostIndicator" class="hidden absolute pointer-events-none transition-all duration-75 z-10 flex flex-col items-center justify-end pb-1" style="width: 20%; bottom: 0;">
+          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-2 border-dashed border-white/40 bg-white/5 flex items-center justify-center opacity-55" id="ghostSvgWrap"></div>
+          <div class="text-[10px] font-black text-white/70 bg-slate-900/80 px-1.5 rounded mt-0.5">▼ DROP</div>
+        </div>
+
+        <!-- 落下中の野菜ピース -->
+        <div id="activePiece" class="hidden absolute pointer-events-none z-20 flex flex-col items-center justify-center transition-transform duration-75" style="width: 20%; top: 0; left: 40%;">
+          <div id="activeVeggieCard" class="relative flex flex-col items-center justify-center p-1.5 rounded-2xl bg-slate-900/90 border-2 border-white/80 shadow-[0_0_25px_rgba(255,255,255,0.25)]">
+            <div id="activeVeggieSvg" class="w-14 h-14 sm:w-16 sm:h-16"></div>
+            <div id="activeVeggieLabel" class="text-[11px] sm:text-xs font-black text-white bg-slate-950/90 px-2 py-0.5 rounded-full -mt-1 border border-slate-700 whitespace-nowrap">
+              キャベツ
+            </div>
+            <div id="activeFamilyHint" class="hidden text-[9px] font-black px-1.5 py-0.2 rounded bg-amber-400 text-slate-950 mt-0.5">
+              アブラナ科
+            </div>
+          </div>
+        </div>
+
+        <!-- エフェクト・ポップアップ層 -->
+        <div id="fxLayer" class="absolute inset-0 pointer-events-none z-30 overflow-hidden"></div>
+
+        <!-- スタート画面オーバーレイ -->
+        <div id="startOverlay" class="absolute inset-0 z-40 bg-slate-950/90 backdrop-blur-md flex flex-col items-center justify-center p-4 text-center">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold mb-2">
+            <i class="fa-solid fa-leaf"></i> 中学校 技術・家庭科「生物育成の技術」対応
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-black mb-1 bg-gradient-to-r from-lime-300 via-emerald-300 to-teal-200 bg-clip-text text-transparent">
+            VEGGIE SORTER MASTER DX
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-300 max-w-md mb-4">
+            降ってくる<span class="text-amber-300 font-bold">全48種類の野菜</span>を正しい「科」のカゴへ仕分けよう！<br>
+            カゴに<span class="text-emerald-300 font-bold">5個</span>積むと出荷完了！違う科を連続出荷すると<span class="text-pink-300 font-bold">輪作コンボ</span>発生！
+          </p>
+
+          <!-- ゲームモード選択 -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full max-w-xl mb-4">
+            <button onclick="startGame('endless')" class="group p-3 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 border-2 border-emerald-300/60 text-left transition transform hover:-translate-y-0.5 shadow-lg cursor-pointer">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-black bg-slate-950/40 px-2 py-0.5 rounded text-emerald-200">定番モード</span>
+                <i class="fa-solid fa-infinity text-emerald-200"></i>
+              </div>
+              <div class="text-base font-black text-white">エンドレス出荷</div>
+              <div class="text-[11px] text-emerald-100/90 mt-0.5">ライフ3つでハイスコアと48種図鑑コンプを目指そう！</div>
+            </button>
+
+            <button onclick="startGame('timeattack')" class="group p-3 rounded-xl bg-gradient-to-br from-amber-600 to-orange-700 hover:from-amber-500 hover:to-orange-600 border-2 border-amber-300/60 text-left transition transform hover:-translate-y-0.5 shadow-lg cursor-pointer">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-black bg-slate-950/40 px-2 py-0.5 rounded text-amber-200">90秒勝負</span>
+                <i class="fa-solid fa-stopwatch text-amber-200"></i>
+              </div>
+              <div class="text-base font-black text-white">タイムアタック</div>
+              <div class="text-[11px] text-amber-100/90 mt-0.5">制限時間90秒！スピード仕分けで何箱出荷できるか挑戦！</div>
+            </button>
+
+            <button onclick="startGame('practice')" class="group p-3 rounded-xl bg-gradient-to-br from-sky-600 to-indigo-700 hover:from-sky-500 hover:to-indigo-600 border-2 border-sky-300/60 text-left transition transform hover:-translate-y-0.5 shadow-lg cursor-pointer">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-black bg-slate-950/40 px-2 py-0.5 rounded text-sky-200">学習・練習</span>
+                <i class="fa-solid fa-graduation-cap text-sky-200"></i>
+              </div>
+              <div class="text-base font-black text-white">科名ヒント練習</div>
+              <div class="text-[11px] text-sky-100/90 mt-0.5">科名ヒント常時ON＆ゲームオーバーなし！テスト勉強に最適。</div>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3 text-xs text-slate-300">
+            <span>ハイスコア: <strong id="startHighScore" class="text-amber-300">0</strong></span>
+            <span>•</span>
+            <button onclick="openModal('modalEncyclopedia')" class="underline text-emerald-300 hover:text-emerald-200 font-bold cursor-pointer">
+              出現する全48種類の野菜を確認する
+            </button>
+            <span>•</span>
+            <button onclick="openModal('modalTitles')" class="underline text-amber-300 hover:text-amber-200 font-bold cursor-pointer">
+              全20種の称号を確認する
+            </button>
+          </div>
+        </div>
+
+        <!-- 一時停止オーバーレイ -->
+        <div id="pauseOverlay" class="hidden absolute inset-0 z-40 bg-slate-950/85 backdrop-blur-md flex flex-col items-center justify-center p-4 text-center">
+          <i class="fa-solid fa-circle-pause text-5xl text-amber-400 mb-3"></i>
+          <h3 class="text-2xl font-black text-white mb-2">PAUSE（一時停止中）</h3>
+          <p class="text-xs text-slate-300 mb-5">画面上の「野菜一覧」や「称号一覧」を確認することもできます。</p>
+          <div class="flex gap-3">
+            <button onclick="togglePause()" class="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm shadow-lg cursor-pointer">
+              <i class="fa-solid fa-play mr-1"></i> ゲーム再開
+            </button>
+            <button onclick="returnToTitle()" class="px-5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-sm cursor-pointer">
+              タイトルへ戻る
+            </button>
+          </div>
+        </div>
+
+        <!-- ゲームオーバー / リザルトオーバーレイ -->
+        <div id="gameoverOverlay" class="hidden absolute inset-0 z-40 bg-slate-950/92 backdrop-blur-md flex flex-col items-center justify-center p-4 text-center overflow-y-auto">
+          <div id="resultBadge" class="px-3 py-1 rounded-full bg-rose-500/20 border border-rose-500/50 text-rose-300 text-xs font-black mb-1">
+            GAME OVER
+          </div>
+          <h3 id="resultHeading" class="text-2xl sm:text-3xl font-black text-white mb-2">出荷終了！</h3>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full max-w-lg mb-3">
+            <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-2">
+              <div class="text-[10px] text-slate-400 font-bold">最終スコア</div>
+              <div id="resScore" class="text-lg font-black text-amber-300">0</div>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-2">
+              <div class="text-[10px] text-slate-400 font-bold">出荷箱数</div>
+              <div id="resShipped" class="text-lg font-black text-emerald-300">0箱</div>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-2">
+              <div class="text-[10px] text-slate-400 font-bold">最大コンボ</div>
+              <div id="resCombo" class="text-lg font-black text-sky-300">0</div>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-2">
+              <div class="text-[10px] text-slate-400 font-bold">正答率</div>
+              <div id="resAccuracy" class="text-lg font-black text-pink-300">100%</div>
+            </div>
+          </div>
+
+          <!-- 新規獲得称号エリア -->
+          <div id="newTitlesBox" class="hidden w-full max-w-lg bg-amber-500/15 border border-amber-400/50 rounded-xl p-2.5 mb-3">
+            <div class="text-xs font-black text-amber-300 mb-1"><i class="fa-solid fa-sparkles"></i> 新しい称号を獲得しました！</div>
+            <div id="newTitlesList" class="flex flex-wrap justify-center gap-1.5"></div>
+          </div>
+
+          <!-- 間違えた野菜の復習エリア -->
+          <div id="mistakeReviewBox" class="hidden w-full max-w-lg bg-slate-900/90 border border-slate-700 rounded-xl p-2.5 mb-4 text-left">
+            <div class="text-xs font-black text-rose-300 mb-1.5"><i class="fa-solid fa-clipboard-check"></i> 今回間違えた野菜を復習しよう！</div>
+            <div id="mistakeReviewList" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-28 overflow-y-auto"></div>
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-2.5">
+            <button onclick="restartCurrentMode()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-sm shadow-lg cursor-pointer">
+              <i class="fa-solid fa-rotate-right mr-1"></i> もう一度プレイ
+            </button>
+            <button onclick="openModal('modalEncyclopedia')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-emerald-300 font-bold text-sm cursor-pointer">
+              <i class="fa-solid fa-book-open mr-1"></i> 野菜図鑑を見る
+            </button>
+            <button onclick="returnToTitle()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-sm cursor-pointer">
+              モード選択へ
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 下部5つの収穫カゴエリア ==================== -->
+      <div class="grid grid-cols-5 gap-1 sm:gap-2 p-1.5 sm:p-2 bg-slate-950/90 border-t-2 border-slate-700 shrink-0">
+        <!-- カゴ0：アブラナ科 -->
+        <div id="basket-0" onclick="selectLaneAndDrop(0)" class="basket-card rounded-xl border-2 border-emerald-500/60 bg-gradient-to-b from-emerald-950/60 to-emerald-900/30 p-1 sm:p-1.5 flex flex-col justify-between cursor-pointer hover:border-emerald-400 transition relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <span class="kbd-badge text-[10px]">1</span>
+            <span id="basket-count-0" class="text-[10px] font-black text-emerald-300">0/5</span>
+          </div>
+          <!-- 積み上がりスロット（5段） -->
+          <div id="basket-stack-0" class="flex flex-col-reverse gap-0.5 my-1 h-16 sm:h-20 justify-start items-center bg-slate-950/60 rounded-lg p-1 border border-emerald-500/20"></div>
+          <div class="text-center">
+            <div class="text-[11px] sm:text-xs font-black text-emerald-300 leading-tight">アブラナ科</div>
+            <div class="hidden sm:block text-[9px] text-emerald-200/70 truncate">キャベツ・大根</div>
+          </div>
+        </div>
+
+        <!-- カゴ1：ウリ科 -->
+        <div id="basket-1" onclick="selectLaneAndDrop(1)" class="basket-card rounded-xl border-2 border-lime-500/60 bg-gradient-to-b from-lime-950/60 to-lime-900/30 p-1 sm:p-1.5 flex flex-col justify-between cursor-pointer hover:border-lime-400 transition relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <span class="kbd-badge text-[10px]">2</span>
+            <span id="basket-count-1" class="text-[10px] font-black text-lime-300">0/5</span>
+          </div>
+          <div id="basket-stack-1" class="flex flex-col-reverse gap-0.5 my-1 h-16 sm:h-20 justify-start items-center bg-slate-950/60 rounded-lg p-1 border border-lime-500/20"></div>
+          <div class="text-center">
+            <div class="text-[11px] sm:text-xs font-black text-lime-300 leading-tight">ウリ科</div>
+            <div class="hidden sm:block text-[9px] text-lime-200/70 truncate">キュウリ・スイカ</div>
+          </div>
+        </div>
+
+        <!-- カゴ2：ナス科 -->
+        <div id="basket-2" onclick="selectLaneAndDrop(2)" class="basket-card rounded-xl border-2 border-purple-500/60 bg-gradient-to-b from-purple-950/60 to-purple-900/30 p-1 sm:p-1.5 flex flex-col justify-between cursor-pointer hover:border-purple-400 transition relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <span class="kbd-badge text-[10px]">3</span>
+            <span id="basket-count-2" class="text-[10px] font-black text-purple-300">0/5</span>
+          </div>
+          <div id="basket-stack-2" class="flex flex-col-reverse gap-0.5 my-1 h-16 sm:h-20 justify-start items-center bg-slate-950/60 rounded-lg p-1 border border-purple-500/20"></div>
+          <div class="text-center">
+            <div class="text-[11px] sm:text-xs font-black text-purple-300 leading-tight">ナス科</div>
+            <div class="hidden sm:block text-[9px] text-purple-200/70 truncate">トマト・ジャガイモ</div>
+          </div>
+        </div>
+
+        <!-- カゴ3：マメ科 -->
+        <div id="basket-3" onclick="selectLaneAndDrop(3)" class="basket-card rounded-xl border-2 border-amber-500/60 bg-gradient-to-b from-amber-950/60 to-amber-900/30 p-1 sm:p-1.5 flex flex-col justify-between cursor-pointer hover:border-amber-400 transition relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <span class="kbd-badge text-[10px]">4</span>
+            <span id="basket-count-3" class="text-[10px] font-black text-amber-300">0/5</span>
+          </div>
+          <div id="basket-stack-3" class="flex flex-col-reverse gap-0.5 my-1 h-16 sm:h-20 justify-start items-center bg-slate-950/60 rounded-lg p-1 border border-amber-500/20"></div>
+          <div class="text-center">
+            <div class="text-[11px] sm:text-xs font-black text-amber-300 leading-tight">マメ科</div>
+            <div class="hidden sm:block text-[9px] text-amber-200/70 truncate">エダマメ・エンドウ</div>
+          </div>
+        </div>
+
+        <!-- カゴ4：その他（セリ・ヒガンバナ・キク・ヒルガオ・イネ・バラ科など） -->
+        <div id="basket-4" onclick="selectLaneAndDrop(4)" class="basket-card rounded-xl border-2 border-sky-500/60 bg-gradient-to-b from-sky-950/60 to-sky-900/30 p-1 sm:p-1.5 flex flex-col justify-between cursor-pointer hover:border-sky-400 transition relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <span class="kbd-badge text-[10px]">5</span>
+            <span id="basket-count-4" class="text-[10px] font-black text-sky-300">0/5</span>
+          </div>
+          <div id="basket-stack-4" class="flex flex-col-reverse gap-0.5 my-1 h-16 sm:h-20 justify-start items-center bg-slate-950/60 rounded-lg p-1 border border-sky-500/20"></div>
+          <div class="text-center">
+            <div class="text-[11px] sm:text-xs font-black text-sky-300 leading-tight">その他</div>
+            <div class="hidden sm:block text-[9px] text-sky-200/70 truncate">ニンジン・タマネギ等</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右サイドバー：NEXT 3種 & タイム残量（デスクトップ） -->
+    <aside class="hidden lg:flex flex-col gap-2 w-52 shrink-0">
+      <!-- タイマー表示（タイムアタック用） -->
+      <div id="timerPanel" class="hidden glass-panel rounded-xl p-2.5 text-center border-amber-400/50">
+        <div class="text-[10px] font-black text-amber-300">残り時間</div>
+        <div id="timerDisplay" class="text-2xl font-black text-white tabular-nums">90.0s</div>
+      </div>
+
+      <!-- NEXT 3キュー -->
+      <div class="glass-panel rounded-xl p-2.5 flex flex-col gap-2 flex-1">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-black text-emerald-300"><i class="fa-solid fa-forward"></i> NEXT (次の野菜)</span>
+        </div>
+        <div id="nextQueue" class="flex flex-col gap-2 flex-1 justify-around">
+          <!-- JSで3つ描画 -->
+        </div>
+      </div>
+
+      <!-- ミニ科別ガイド -->
+      <div class="glass-panel rounded-xl p-2.5 text-[11px] space-y-1">
+        <div class="font-black text-slate-200 border-b border-slate-700 pb-1"><i class="fa-solid fa-seedling text-emerald-400"></i> 5つの分類カゴ</div>
+        <div class="flex justify-between"><span class="text-emerald-300 font-bold">1.アブラナ科</span><span class="text-slate-400">葉・根が多い</span></div>
+        <div class="flex justify-between"><span class="text-lime-300 font-bold">2.ウリ科</span><span class="text-slate-400">つる性・実</span></div>
+        <div class="flex justify-between"><span class="text-purple-300 font-bold">3.ナス科</span><span class="text-slate-400">実＋ジャガイモ</span></div>
+        <div class="flex justify-between"><span class="text-amber-300 font-bold">4.マメ科</span><span class="text-slate-400">さや・根粒菌</span></div>
+        <div class="flex justify-between"><span class="text-sky-300 font-bold">5.その他</span><span class="text-slate-400">セリ・ネギ・キク等</span></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ==================== 常時表示の操作ガイド＆タッチコントローラーバー ==================== -->
+  <footer class="relative z-20 bg-slate-950/95 border-t border-slate-700/80 px-2 py-1.5 shrink-0">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1.5">
+      
+      <!-- 常時表示：キーボード操作説明 -->
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1 text-[11px] text-slate-300">
+        <span class="font-black text-emerald-400"><i class="fa-solid fa-keyboard"></i> 操作方法:</span>
+        <span><span class="kbd-badge">←</span><span class="kbd-badge">→</span> / <span class="kbd-badge">A</span><span class="kbd-badge">D</span> 移動</span>
+        <span><span class="kbd-badge">↓</span> / <span class="kbd-badge">S</span> 高速落下</span>
+        <span><span class="kbd-badge">Space</span> / <span class="kbd-badge">↑</span> 一気に落とす</span>
+        <span><span class="kbd-badge">1</span>〜<span class="kbd-badge">5</span> レーン直行</span>
+        <span><span class="kbd-badge">C</span> ホールド</span>
+        <span class="text-sky-300 font-bold hidden md:inline">※画面タップ・カゴ直接タップでも操作OK！</span>
+      </div>
+
+      <!-- Chromebook・タブレット用 大型タッチ操作ボタン -->
+      <div class="flex items-center gap-1.5 w-full sm:w-auto justify-center">
+        <button onclick="moveLane(-1)" class="touch-btn flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-black text-xs flex items-center justify-center gap-1 cursor-pointer">
+          <i class="fa-solid fa-arrow-left"></i> 左
+        </button>
+        <button onclick="moveLane(1)" class="touch-btn flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-black text-xs flex items-center justify-center gap-1 cursor-pointer">
+          右 <i class="fa-solid fa-arrow-right"></i>
+        </button>
+        <button onclick="softDropStep()" class="touch-btn flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-sky-700 hover:bg-sky-600 border border-sky-400/50 text-white font-black text-xs flex items-center justify-center gap-1 cursor-pointer">
+          <i class="fa-solid fa-arrow-down"></i> 加速
+        </button>
+        <button onclick="hardDrop()" class="touch-btn flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xs flex items-center justify-center gap-1 shadow-md cursor-pointer">
+          <i class="fa-solid fa-angles-down"></i> 決定ドロップ
+        </button>
+        <button onclick="holdVeggie()" class="touch-btn px-3 py-2 rounded-xl bg-amber-600/80 hover:bg-amber-500 border border-amber-400/50 text-white font-black text-xs flex items-center justify-center gap-1 cursor-pointer">
+          <i class="fa-solid fa-box-archive"></i> 保管
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== モーダル1：全48種 出現野菜一覧（図鑑） ==================== -->
+  <div id="modalEncyclopedia" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
+    <div class="glass-panel rounded-2xl w-full max-w-5xl max-h-[90dvh] flex flex-col overflow-hidden border border-emerald-500/40 animate-pop">
+      <div class="flex items-center justify-between px-4 py-3 bg-slate-900 border-b border-slate-700">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-book-open text-emerald-400 text-lg"></i>
+          <div>
+            <h3 class="text-base sm:text-lg font-black text-white">出現する野菜一覧・完全図鑑（全48種類）</h3>
+            <p class="text-[11px] text-slate-400">中学生の「生物育成の技術」で扱う野菜を中心に48種収録！仕分け実績も記録されます。</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modalEncyclopedia')" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-rose-600 text-white flex items-center justify-center transition cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- 科別フィルタータブ -->
+      <div class="flex flex-wrap items-center gap-1.5 px-4 py-2 bg-slate-900/70 border-b border-slate-800">
+        <button onclick="filterDex('ALL')" class="dex-tab active px-3 py-1 rounded-lg text-xs font-black bg-emerald-500 text-slate-950 cursor-pointer" data-fam="ALL">すべて (48)</button>
+        <button onclick="filterDex(0)" class="dex-tab px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-emerald-300 hover:bg-slate-700 cursor-pointer" data-fam="0">アブラナ科 (12)</button>
+        <button onclick="filterDex(1)" class="dex-tab px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-lime-300 hover:bg-slate-700 cursor-pointer" data-fam="1">ウリ科 (8)</button>
+        <button onclick="filterDex(2)" class="dex-tab px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-purple-300 hover:bg-slate-700 cursor-pointer" data-fam="2">ナス科 (8)</button>
+        <button onclick="filterDex(3)" class="dex-tab px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-amber-300 hover:bg-slate-700 cursor-pointer" data-fam="3">マメ科 (7)</button>
+        <button onclick="filterDex(4)" class="dex-tab px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-sky-300 hover:bg-slate-700 cursor-pointer" data-fam="4">その他 (13)</button>
+      </div>
+
+      <div id="dexGrid" class="p-3 sm:p-4 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+        <!-- JSで全48種カードを描画 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル2：全20種 称号一覧＆装備ギャラリー ==================== -->
+  <div id="modalTitles" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
+    <div class="glass-panel rounded-2xl w-full max-w-4xl max-h-[90dvh] flex flex-col overflow-hidden border border-amber-500/40 animate-pop">
+      <div class="flex items-center justify-between px-4 py-3 bg-slate-900 border-b border-slate-700">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-trophy text-amber-400 text-lg"></i>
+          <div>
+            <h3 class="text-base sm:text-lg font-black text-white">称号一覧・実績ギャラリー（全20種類）</h3>
+            <p class="text-[11px] text-slate-400">解放した称号をクリックすると、ヘッダーに自分の称号としてセットできます！</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modalTitles')" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-rose-600 text-white flex items-center justify-center transition cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div id="titlesGrid" class="p-3 sm:p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <!-- JSで全20種称号を描画 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル3：ルール＆連作障害・科の覚え方ガイド ==================== -->
+  <div id="modalRules" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
+    <div class="glass-panel rounded-2xl w-full max-w-3xl max-h-[90dvh] flex flex-col overflow-hidden border border-sky-500/40 animate-pop">
+      <div class="flex items-center justify-between px-4 py-3 bg-slate-900 border-b border-slate-700">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-graduation-cap text-sky-400 text-lg"></i>
+          <h3 class="text-base sm:text-lg font-black text-white">ゲームの遊び方 ＆ 生物育成「科」の攻略ポイント</h3>
+        </div>
+        <button onclick="closeModal('modalRules')" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-rose-600 text-white flex items-center justify-center transition cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+        <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-700">
+          <h4 class="font-black text-emerald-300 text-sm mb-1"><i class="fa-solid fa-gamepad"></i> 1. 基本ルールと出荷システム</h4>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>上から降ってくる野菜を、同じ「科」のカゴ（下部の5つのカゴ）に落とします。</li>
+            <li>カゴに正しい野菜が<strong>5個</strong>たまると<strong>「1箱出荷」</strong>となり、カゴが空になって高得点が入ります！</li>
+            <li>間違ったカゴに入れると<strong>「おじゃま石（腐敗ブロック）」</strong>が1段積まれてしまい、ライフが減ります。おじゃま石は、そのカゴを5個満杯にして出荷すれば一緒に片付けられます！</li>
+          </ul>
+        </div>
+
+        <div class="bg-slate-900/80 p-3 rounded-xl border border-amber-500/30">
+          <h4 class="font-black text-amber-300 text-sm mb-1"><i class="fa-solid fa-arrows-rotate"></i> 2. 輪作（りんさく）コンボ＆豊作フィーバー</h4>
+          <p>
+            同じ科の野菜を同じ畑で作り続けると<strong>「連作障害（れんさくしょうがい）」</strong>が起きます。これを防ぐために違う科を順番に育てるのが<strong>「輪作」</strong>です！<br>
+            ゲームでも、<strong>前回と違う科のカゴを連続で出荷すると「輪作コンボボーナス」</strong>が発生！ゲージが100%になると<strong>「豊作フィーバー」</strong>に突入し、スコアが2倍になります。
+          </p>
+        </div>
+
+        <div class="bg-slate-900/80 p-3 rounded-xl border border-sky-500/30">
+          <h4 class="font-black text-sky-300 text-sm mb-1"><i class="fa-solid fa-lightbulb"></i> 3. 中学生テスト頻出！ひっかけ野菜に注意</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2 text-xs">
+            <div class="p-2 rounded bg-purple-950/50 border border-purple-500/30">
+              <strong class="text-purple-300">ジャガイモ ＝ ナス科！</strong><br>
+              土の中で育つイモですが、サツマイモ（ヒルガオ科）やサトイモ（サトイモ科）とは違う「ナス科」です。
+            </div>
+            <div class="p-2 rounded bg-sky-950/50 border border-sky-500/30">
+              <strong class="text-sky-300">イチゴ ＝ バラ科（その他）！</strong><br>
+              トマトやメロンと同じ果菜類ですが、実はバラの仲間なので「その他」カゴに入れます。
+            </div>
+            <div class="p-2 rounded bg-emerald-950/50 border border-emerald-500/30">
+              <strong class="text-emerald-300">ダイコン・カブ ＝ アブラナ科！</strong><br>
+              キャベツやハクサイの仲間。花びらが十字（4枚）に咲くのが特徴です。
+            </div>
+            <div class="p-2 rounded bg-amber-950/50 border border-amber-500/30">
+              <strong class="text-amber-300">ラッカセイ ＝ マメ科！</strong><br>
+              土の中に実ができますが、エダマメやエンドウと同じ立派なマメ科です。
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/**
+ * ============================================================================
+ * 1. 全48種類の野菜データ＆崩れない高精細カスタムSVGジェネレーター
+ * ============================================================================
+ */
+const FAMILIES = [
+  { id: 0, name: 'アブラナ科', color: '#10b981', badgeBg: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' },
+  { id: 1, name: 'ウリ科',     color: '#84cc16', badgeBg: 'bg-lime-500/20 text-lime-300 border-lime-500/40' },
+  { id: 2, name: 'ナス科',     color: '#a855f7', badgeBg: 'bg-purple-500/20 text-purple-300 border-purple-500/40' },
+  { id: 3, name: 'マメ科',     color: '#f59e0b', badgeBg: 'bg-amber-500/20 text-amber-300 border-amber-500/40' },
+  { id: 4, name: 'その他',     color: '#0ea5e9', badgeBg: 'bg-sky-500/20 text-sky-300 border-sky-500/40' }
+];
+
+// グラデーション付き精密SVG生成ヘルパー（ユニークID自動付与対応）
+let svgUidCounter = 0;
+function wrapSvg(inner) {
+  const uid = ++svgUidCounter;
+  // SVG内の id="xxx" と url(#xxx) をユニーク化して複数同時描画時の透明化バグを完全防止
+  const uniqueInner = inner
+    .replace(/\bid="([^"]+)"/g, `id="vsvg_${uid}_$1"`)
+    .replace(/url\(#([^)]+)\)/g, `url(#vsvg_${uid}_$1)`);
+  return `<svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md" xmlns="http://www.w3.org/2000/svg">${uniqueInner}</svg>`;
+}
+
+const VEGGIES = [
+  // ================= [0] アブラナ科 (12種) =================
+  {
+    id: 'cabbage', name: 'キャベツ', fam: 0, sub: 'アブラナ科',
+    tip: 'アブラナ科の代表！外側の濃い緑の葉が玉のように重なる。',
+    svg: () => wrapSvg(`
+      <defs><radialGradient id="cabG" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#bef264"/><stop offset="60%" stop-color="#4ade80"/><stop offset="100%" stop-color="#15803d"/></radialGradient></defs>
+      <path d="M18 58 Q10 30 35 20 Q50 14 65 20 Q90 30 82 58 Q85 82 50 86 Q15 82 18 58Z" fill="#166534"/>
+      <circle cx="50" cy="52" r="32" fill="url(#cabG)"/>
+      <path d="M26 46 Q45 30 72 44" fill="none" stroke="#ecfccb" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+      <path d="M32 62 Q52 48 74 60" fill="none" stroke="#dcfce7" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+      <path d="M48 24 Q42 50 50 78" fill="none" stroke="#f7fee7" stroke-width="2.2" stroke-linecap="round" opacity="0.75"/>
+    `)
+  },
+  {
+    id: 'hakusai', name: 'ハクサイ', fam: 0, sub: 'アブラナ科',
+    tip: '冬の鍋に欠かせないアブラナ科の葉菜類。白い軸が太い。',
+    svg: () => wrapSvg(`
+      <path d="M30 86 C20 65 22 25 38 14 C46 10 54 10 62 14 C78 25 80 65 70 86 Z" fill="#84cc16"/>
+      <path d="M36 86 C30 62 34 28 50 16 C66 28 70 62 64 86 Z" fill="#fef9c3"/>
+      <path d="M43 86 L46 34 M57 86 L54 34 M50 86 L50 24" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+      <path d="M26 32 Q36 22 44 30 M74 32 Q64 22 56 30" fill="none" stroke="#4d7c0f" stroke-width="2.5" stroke-linecap="round"/>
+    `)
+  },
+  {
+    id: 'daikon', name: 'ダイコン', fam: 0, sub: 'アブラナ科',
+    tip: '根を食べるアブラナ科の代表！上部の緑の葉と白い根が特徴。',
+    svg: () => wrapSvg(`
+      <path d="M44 30 C32 16 26 12 34 10 C40 12 46 22 48 28 M50 28 C48 12 52 8 54 12 C54 18 52 24 51 28 M56 30 C68 16 74 12 66 10 C60 12 54 22 52 28" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/>
+      <path d="M38 30 C36 52 41 78 50 92 C59 78 64 52 62 30 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+      <path d="M39 30 C38 38 42 42 50 42 C58 42 62 38 61 30 Z" fill="#86efac"/>
+      <path d="M44 52 H52 M48 66 H56" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/>
+    `)
+  },
+  {
+    id: 'broccoli', name: 'ブロッコリー', fam: 0, sub: 'アブラナ科',
+    tip: '緑色のつぼみ（花蕾）を食べるアブラナ科の野菜。',
+    svg: () => wrapSvg(`
+      <path d="M40 54 L36 86 Q50 90 64 86 L60 54 Z" fill="#86efac"/>
+      <circle cx="32" cy="44" r="15" fill="#15803d"/>
+      <circle cx="68" cy="44" r="15" fill="#15803d"/>
+      <circle cx="50" cy="34" r="19" fill="#16a34a"/>
+      <circle cx="40" cy="42" r="13" fill="#22c55e"/>
+      <circle cx="60" cy="42" r="13" fill="#22c55e"/>
+      <circle cx="46" cy="28" r="3" fill="#86efac" opacity="0.6"/>
+      <circle cx="56" cy="34" r="2.5" fill="#86efac" opacity="0.6"/>
+    `)
+  },
+  {
+    id: 'cauliflower', name: 'カリフラワー', fam: 0, sub: 'アブラナ科',
+    tip: 'ブロッコリーが白く変化したアブラナ科の仲間。',
+    svg: () => wrapSvg(`
+      <path d="M22 54 Q16 74 36 86 L64 86 Q84 74 78 54 Z" fill="#22c55e"/>
+      <circle cx="34" cy="46" r="14" fill="#e2e8f0"/>
+      <circle cx="66" cy="46" r="14" fill="#e2e8f0"/>
+      <circle cx="50" cy="36" r="18" fill="#f8fafc"/>
+      <circle cx="41" cy="45" r="12" fill="#f1f5f9"/>
+      <circle cx="59" cy="45" r="12" fill="#f1f5f9"/>
+    `)
+  },
+  {
+    id: 'kabu', name: 'カブ', fam: 0, sub: 'アブラナ科',
+    tip: '丸い白い根と緑の葉を両方食べるアブラナ科の野菜。',
+    svg: () => wrapSvg(`
+      <path d="M46 34 C34 18 28 10 38 10 C44 12 48 24 50 32 M54 34 C66 18 72 10 62 10 C56 12 52 24 50 32" fill="none" stroke="#16a34a" stroke-width="4.5" stroke-linecap="round"/>
+      <ellipse cx="50" cy="56" rx="24" ry="20" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+      <path d="M50 76 Q49 86 46 92" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
+      <path d="M36 48 Q45 42 54 46" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/>
+    `)
+  },
+  {
+    id: 'komatsuna', name: 'コマツナ', fam: 0, sub: 'アブラナ科',
+    tip: 'カルシウム豊富な緑黄色野菜。アブラナ科の葉菜類。',
+    svg: () => wrapSvg(`
+      <path d="M44 86 L34 48 M50 86 L50 42 M56 86 L66 48" stroke="#bbf7d0" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="30" cy="36" rx="12" ry="18" transform="rotate(-20 30 36)" fill="#16a34a"/>
+      <ellipse cx="70" cy="36" rx="12" ry="18" transform="rotate(20 70 36)" fill="#16a34a"/>
+      <ellipse cx="50" cy="28" rx="14" ry="20" fill="#22c55e"/>
+      <path d="M50 44 V18" stroke="#86efac" stroke-width="2"/>
+    `)
+  },
+  {
+    id: 'chingensai', name: 'チンゲンサイ', fam: 0, sub: 'アブラナ科',
+    tip: '中華料理でおなじみ！根元がふっくらしたアブラナ科。',
+    svg: () => wrapSvg(`
+      <path d="M36 84 Q28 70 38 56 L62 56 Q72 70 64 84 Z" fill="#a7f3d0"/>
+      <path d="M44 84 Q42 68 46 54 L54 54 Q58 68 56 84 Z" fill="#d1fae5"/>
+      <ellipse cx="34" cy="38" rx="12" ry="18" transform="rotate(-15 34 38)" fill="#059669"/>
+      <ellipse cx="66" cy="38" rx="12" ry="18" transform="rotate(15 66 38)" fill="#059669"/>
+      <ellipse cx="50" cy="32" rx="13" ry="19" fill="#10b981"/>
+    `)
+  },
+  {
+    id: 'mizuna', name: 'ミズナ', fam: 0, sub: 'アブラナ科',
+    tip: 'ギザギザの細い葉がたくさん生えるアブラナ科の京野菜。',
+    svg: () => wrapSvg(`
+      <path d="M46 86 L24 30 M48 86 L38 22 M50 86 L50 18 M52 86 L62 22 M54 86 L76 30" stroke="#f0fdf4" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M24 30 L16 24 M26 36 L16 34 M38 22 L30 16 M39 30 L30 28 M50 18 L44 12 M50 18 L56 12 M62 22 L70 16 M61 30 L70 28 M76 30 L84 24 M74 36 L84 34" stroke="#22c55e" stroke-width="3.5" stroke-linecap="round"/>
+    `)
+  },
+  {
+    id: 'kaiware', name: 'カイワレダイコン', fam: 0, sub: 'アブラナ科',
+    tip: 'ダイコンの発芽直後の新芽（スプラウト）。アブラナ科。',
+    svg: () => wrapSvg(`
+      <path d="M38 86 L34 34 M46 86 L45 28 M54 86 L55 28 M62 86 L66 34" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="30" cy="32" r="5" fill="#22c55e"/><circle cx="38" cy="32" r="5" fill="#22c55e"/>
+      <circle cx="41" cy="24" r="5.5" fill="#4ade80"/><circle cx="49" cy="24" r="5.5" fill="#4ade80"/>
+      <circle cx="51" cy="26" r="5.5" fill="#22c55e"/><circle cx="59" cy="26" r="5.5" fill="#22c55e"/>
+      <circle cx="62" cy="32" r="5" fill="#4ade80"/><circle cx="70" cy="32" r="5" fill="#4ade80"/>
+    `)
+  },
+  {
+    id: 'wasabi', name: 'ワサビ', fam: 0, sub: 'アブラナ科',
+    tip: 'きれいな水で育つ日本の香辛料。実はアブラナ科の植物！',
+    svg: () => wrapSvg(`
+      <path d="M46 34 C38 22 32 16 40 14 M54 34 C62 22 68 16 60 14" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/>
+      <path d="M40 34 L60 34 L56 84 Q50 90 44 84 Z" fill="#84cc16"/>
+      <path d="M41 44 L59 48 M42 56 L58 60 M43 68 L57 72" stroke="#4d7c0f" stroke-width="2.2" stroke-linecap="round"/>
+    `)
+  },
+  {
+    id: 'nanohana', name: 'ナノハナ', fam: 0, sub: 'アブラナ科',
+    tip: 'アブラナ科の名前の由来！黄色い4枚の花びらが特徴。',
+    svg: () => wrapSvg(`
+      <path d="M50 88 V40" stroke="#16a34a" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="38" cy="68" rx="12" ry="6" transform="rotate(-25 38 68)" fill="#22c55e"/>
+      <ellipse cx="62" cy="62" rx="12" ry="6" transform="rotate(25 62 62)" fill="#22c55e"/>
+      <circle cx="50" cy="22" r="6" fill="#facc15"/><circle cx="50" cy="38" r="6" fill="#facc15"/>
+      <circle cx="42" cy="30" r="6" fill="#facc15"/><circle cx="58" cy="30" r="6" fill="#facc15"/>
+      <circle cx="50" cy="30" r="3.5" fill="#ca8a04"/>
+    `)
+  },
+
+  // ================= [1] ウリ科 (8種) =================
+  {
+    id: 'cucumber', name: 'キュウリ', fam: 1, sub: 'ウリ科',
+    tip: 'ウリ科の代表！つるが巻きひげで伸び、緑色の長い実をつける。',
+    svg: () => wrapSvg(`
+      <path d="M64 16 Q72 48 44 84" fill="none" stroke="#15803d" stroke-width="16" stroke-linecap="round"/>
+      <path d="M64 16 Q72 48 44 84" fill="none" stroke="#22c55e" stroke-width="11" stroke-linecap="round"/>
+      <circle cx="62" cy="32" r="1.5" fill="#dcfce7"/><circle cx="58" cy="48" r="1.5" fill="#dcfce7"/>
+      <circle cx="50" cy="64" r="1.5" fill="#dcfce7"/><circle cx="66" cy="42" r="1.5" fill="#dcfce7"/>
+    `)
+  },
+  {
+    id: 'watermelon', name: 'スイカ', fam: 1, sub: 'ウリ科',
+    tip: '夏に人気のウリ科の果菜類！縞模様と赤い果肉が特徴。',
+    svg: () => wrapSvg(`
+      <circle cx="50" cy="52" r="34" fill="#22c55e"/>
+      <path d="M50 18 V86 M34 22 Q24 52 34 82 M66 22 Q76 52 66 82 M22 34 Q14 52 22 70 M78 34 Q86 52 78 70" fill="none" stroke="#14532d" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M46 18 Q50 10 56 12" fill="none" stroke="#15803d" stroke-width="3" stroke-linecap="round"/>
+    `)
+  },
+  {
+    id: 'pumpkin', name: 'カボチャ', fam: 1, sub: 'ウリ科',
+    tip: '栄養満点のウリ科野菜！硬い皮とオレンジ色の果肉。',
+    svg: () => wrapSvg(`
+      <path d="M46 24 Q50 14 55 16" fill="none" stroke="#a16207" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="28" cy="54" rx="14" ry="26" fill="#15803d"/>
+      <ellipse cx="72" cy="54" rx="14" ry="26" fill="#15803d"/>
+      <ellipse cx="38" cy="54" rx="15" ry="28" fill="#16a34a"/>
+      <ellipse cx="62" cy="54" rx="15" ry="28" fill="#16a34a"/>
+      <ellipse cx="50" cy="54" rx="14" ry="29" fill="#22c55e"/>
+    `)
+  },
+  {
+    id: 'melon', name: 'メロン', fam: 1, sub: 'ウリ科',
+    tip: '網目模様（ネット）が美しいウリ科の高級果菜類。',
+    svg: () => wrapSvg(`
+      <path d="M44 18 H56 M50 18 V26" fill="none" stroke="#65a30d" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="50" cy="56" r="30" fill="#bef264"/>
+      <path d="M26 42 L74 70 M26 70 L74 42 M36 28 L64 84 M64 28 L36 84 M20 56 H80 M50 26 V86" stroke="#ecfccb" stroke-width="1.8" opacity="0.85"/>
+    `)
+  },
+  {
+    id: 'goya', name: 'ゴーヤ（ニガウリ）', fam: 1, sub: 'ウリ科',
+    tip: 'イボイボと苦味が特徴のウリ科野菜。緑のカーテンにも使われる。',
+    svg: () => wrapSvg(`
+      <rect x="37" y="18" width="26" height="66" rx="13" fill="#16a34a"/>
+      <circle cx="42" cy="30" r="3" fill="#4ade80"/><circle cx="58" cy="34" r="3" fill="#4ade80"/>
+      <circle cx="44" cy="46" r="3.5" fill="#4ade80"/><circle cx="56" cy="52" r="3.5" fill="#4ade80"/>
+      <circle cx="42" cy="64" r="3" fill="#4ade80"/><circle cx="57" cy="70" r="3" fill="#4ade80"/>
+      <path d="M50 18 V10" stroke="#15803d" stroke-width="3.5" stroke-linecap="round"/>
+    `)
+  },
+  {
+    id: 'zucchini', name: 'ズッキーニ', fam: 1, sub: 'ウリ科',
+    tip: 'キュウリに似ているけれど、実はカボチャ（ウリ科）の仲間！',
+    svg: () => wrapSvg(`
+      <rect x="38" y="22" width="24" height="64" rx="12" fill="#14532d"/>
+      <path d="M44 28 V78 M50 26 V80 M56 28 V78" stroke="#166534" stroke-width="2" stroke-linecap="round"/>
+      <path d="M46 22 L44 12 L56 12 L54 22 Z" fill="#65a30d"/>
+    `)
+  },
+  {
+    id: 'tougan', name: 'トウガン（冬瓜）', fam: 1, sub: 'ウリ科',
+    tip: '夏に収穫して冬まで保存できることから名付いたウリ科の大型野菜。',
+    svg: () => wrapSvg(`
+      <ellipse cx="50" cy="54" rx="26" ry="32" fill="#4d7c0f"/>
+      <ellipse cx="50" cy="54" rx="22" ry="28" fill="#84cc16" opacity="0.45"/>
+      <path d="M50 22 V14" stroke="#365314" stroke-width="4" stroke-linecap="round"/>
+    `)
+  },
+  {
+    id: 'hechima', name: 'ヘチマ', fam: 1, sub: 'ウリ科',
+    tip: '小学校の理科でも育てるウリ科植物。若い実は食用、熟すとたわしに！',
+    svg: () => wrapSvg(`
+      <path d="M44 20 C38 45 36 72 44 86 Q50 90 56 86 C64 72 62 45 56 20 Z" fill="#65a30d"/>
+      <path d="M47 26 L45 80 M53 26 L55 80" stroke="#3f6212" stroke-width="2" stroke-linecap="round"/>
+      <path d="M50 20 V12" stroke="#3f6212" stroke-width="3.5" stroke-linecap="round"/>
+    `)
+  },
+
+  // ================= [2] ナス科 (8種) =================
+  {
+    id: 'tomato', name: 'トマト', fam: 2, sub: 'ナス科',
+    tip: 'ナス科の代表！リコピン豊富な赤い実とギザギザのヘタが特徴。',
+    svg: () => wrapSvg(`
+      <circle cx="50" cy="56" r="30" fill="#ef4444"/>
+      <ellipse cx="40" cy="44" rx="7" ry="4" transform="rotate(-30 40 44)" fill="#fca5a5" opacity="0.7"/>
+      <path d="M50 28 L34 22 L44 32 L32 38 L48 34 L50 44 L52 34 L68 38 L56 32 L66 22 Z" fill="#16a34a"/>
+    `)
+  },
+  {
+    id: 'eggplant', name: 'ナス', fam: 2, sub: 'ナス科',
+    tip: 'ナス科の主役！つややかな濃い紫色の皮とトゲのあるヘタ。',
+    svg: () => wrapSvg(`
+      <path d="M50 22 C36 36 30 62 38 80 C44 90 56 90 62 80 C70 62 64 36 50 22 Z" fill="#581c87"/>
+      <ellipse cx="43" cy="54" rx="4" ry="14" transform="rotate(-10 43 54)" fill="#c084fc" opacity="0.45"/>
+      <path d="M50 12 L46 22 L34 32 L46 28 L50 38 L54 28 L66 32 L54 22 Z" fill="#15803d"/>
+    `)
+  },
+  {
+    id: 'potato', name: 'ジャガイモ', fam: 2, sub: 'ナス科',
+    tip: '【テスト超頻出】イモ類だけどサツマイモとは違う「ナス科」の茎（塊茎）！',
+    svg: () => wrapSvg(`
+      <ellipse cx="50" cy="54" rx="32" ry="23" transform="rotate(-12 50 54)" fill="#d97706"/>
+      <ellipse cx="50" cy="52" rx="30" ry="20" transform="rotate(-12 50 52)" fill="#f59e0b"/>
+      <circle cx="36" cy="48" r="2.2" fill="#78350f"/>
+      <circle cx="56" cy="42" r="2.2" fill="#78350f"/>
+      <circle cx="62" cy="58" r="2.2" fill="#78350f"/>
+      <circle cx="44" cy="62" r="2" fill="#78350f"/>
+    `)
+  },
+  {
+    id: 'greenpepper', name: 'ピーマン', fam: 2, sub: 'ナス科',
+    tip: 'トウガラシを甘く品種改良したナス科の野菜。',
+    svg: () => wrapSvg(`
+      <path d="M50 24 V14" stroke="#15803d" stroke-width="5" stroke-linecap="round"/>
+      <rect x="30" y="24" width="40" height="58" rx="16" fill="#16a34a"/>
+      <path d="M43 26 V78 M57 26 V78" stroke="#14532d" stroke-width="2.5" stroke-linecap="round"/>
+      <ellipse cx="37" cy="44" rx="2.5" ry="9" fill="#86efac" opacity="0.6"/>
+    `)
+  },
+  {
+    id: 'paprika', name: 'パプリカ', fam: 2, sub: 'ナス科',
+    tip: '肉厚で甘みが強い大型のピーマンの仲間。もちろんナス科！',
+    svg: () => wrapSvg(`
+      <path d="M50 24 V14" stroke="#16a34a" stroke-width="5" stroke-linecap="round"/>
+      <rect x="28" y="24" width="44" height="58" rx="18" fill="#facc15"/>
+      <path d="M42 26 V78 M58 26 V78" stroke="#ca8a04" stroke-width="2.5" stroke-linecap="round"/>
+      <ellipse cx="36" cy="44" rx="3" ry="10" fill="#fef9c3" opacity="0.7"/>
+    `)
+  },
+  {
+    id: 'chili', name: 'トウガラシ', fam: 2, sub: 'ナス科',
+    tip: '辛味成分カプサイシンを含むナス科の植物。',
+    svg: () => wrapSvg(`
+      <path d="M62 24 C66 48 54 74 34 86 C32 82 44 56 48 24 Z" fill="#dc2626"/>
+      <path d="M48 24 Q55 20 62 24 L58 14 L52 14 Z" fill="#16a34a"/>
+    `)
+  },
+  {
+    id: 'minitomato', name: 'ミニトマト', fam: 2, sub: 'ナス科',
+    tip: '学校実習でも育てやすいナス科の人気野菜。房で実る。',
+    svg: () => wrapSvg(`
+      <path d="M26 20 Q50 30 74 20" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="34" cy="46" r="14" fill="#ef4444"/>
+      <circle cx="66" cy="46" r="14" fill="#f97316"/>
+      <circle cx="50" cy="70" r="15" fill="#dc2626"/>
+      <path d="M34 32 V24 M66 32 V24 M50 55 V26" stroke="#15803d" stroke-width="2.5"/>
+    `)
+  },
+  {
+    id: 'shishito', name: 'シシトウ', fam: 2, sub: 'ナス科',
+    tip: '先端が獅子の頭に似ていることから名付いたナス科の野菜。',
+    svg: () => wrapSvg(`
+      <path d="M50 22 V12" stroke="#15803d" stroke-width="4" stroke-linecap="round"/>
+      <path d="M40 24 L60 24 L56 80 Q50 86 44 80 Z" fill="#22c55e"/>
+      <path d="M42 46 Q50 50 58 46 M43 64 Q50 68 57 64" fill="none" stroke="#15803d" stroke-width="2"/>
+    `)
+  },
+
+  // ================= [3] マメ科 (7種) =================
+  {
+    id: 'edamame', name: 'エダマメ', fam: 3, sub: 'マメ科',
+    tip: '未熟なダイズを収穫したもの。根に「根粒菌」が共生するマメ科！',
+    svg: () => wrapSvg(`
+      <path d="M24 72 Q42 30 76 24 Q74 58 34 78 Z" fill="#4ade80" stroke="#16a34a" stroke-width="2"/>
+      <circle cx="40" cy="64" r="8" fill="#86efac"/>
+      <circle cx="53" cy="51" r="8.5" fill="#86efac"/>
+      <circle cx="65" cy="38" r="7.5" fill="#86efac"/>
+    `)
+  },
+  {
+    id: 'soybean', name: 'ダイズ', fam: 3, sub: 'マメ科',
+    tip: '「畑の肉」と呼ばれるほどタンパク質が豊富なマメ科の代表！',
+    svg: () => wrapSvg(`
+      <circle cx="36" cy="40" r="14" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
+      <circle cx="64" cy="42" r="14" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+      <circle cx="50" cy="66" r="15" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
+      <ellipse cx="36" cy="34" rx="4" ry="1.8" fill="#78350f"/>
+      <ellipse cx="64" cy="36" rx="4" ry="1.8" fill="#78350f"/>
+      <ellipse cx="50" cy="60" rx="4" ry="1.8" fill="#78350f"/>
+    `)
+  },
+  {
+    id: 'pea', name: 'エンドウマメ', fam: 3, sub: 'マメ科',
+    tip: 'メンデルの遺伝の実験でも有名なマメ科の植物。',
+    svg: () => wrapSvg(`
+      <path d="M22 68 Q46 24 78 24 Q72 64 26 76 Z" fill="#16a34a"/>
+      <circle cx="36" cy="64" r="6.5" fill="#bef264"/>
+      <circle cx="48" cy="54" r="7" fill="#bef264"/>
+      <circle cx="60" cy="43" r="6.5" fill="#bef264"/>
+      <circle cx="70" cy="33" r="5.5" fill="#bef264"/>
+    `)
+  },
+  {
+    id: 'ingen', name: 'インゲンマメ', fam: 3, sub: 'マメ科',
+    tip: '細長いさやごと食べる「サヤインゲン」でおなじみのマメ科。',
+    svg: () => wrapSvg(`
+      <path d="M36 18 Q28 50 40 84" fill="none" stroke="#22c55e" stroke-width="9" stroke-linecap="round"/>
+      <path d="M52 16 Q46 50 56 86" fill="none" stroke="#16a34a" stroke-width="9" stroke-linecap="round"/>
+      <path d="M68 20 Q62 52 70 82" fill="none" stroke="#4ade80" stroke-width="8" stroke-linecap="round"/>
+    `)
+  },
+  {
+    id: 'soramame', name: 'ソラマメ', fam: 3, sub: 'マメ科',
+    tip: 'さやが空に向かって上向きにつくことから名付いたマメ科野菜。',
+    svg: () => wrapSvg(`
+      <path d="M24 70 C24 38 56 20 78 24 C78 52 54 78 24 70 Z" fill="#15803d"/>
+      <ellipse cx="42" cy="56" rx="11" ry="8" transform="rotate(-35 42 56)" fill="#a3e635"/>
+      <ellipse cx="62" cy="38" rx="11" ry="8" transform="rotate(-35 62 38)" fill="#a3e635"/>
+    `)
+  },
+  {
+    id: 'peanut', name: 'ラッカセイ（ピーナッツ）', fam: 3, sub: 'マメ科',
+    tip: '【ひっかけ注意】花が咲いたあと子房柄が土に潜って実になるマメ科！',
+    svg: () => wrapSvg(`
+      <path d="M34 32 C24 32 22 48 34 52 C24 58 26 74 42 74 C56 74 60 60 52 52 C64 46 62 30 46 30 C40 30 38 32 34 32 Z" transform="rotate(-25 46 52)" fill="#eab308" stroke="#a16207" stroke-width="2.5"/>
+      <path d="M36 42 L56 62 M46 36 L62 52 M32 52 L48 68" stroke="#ca8a04" stroke-width="1.5"/>
+    `)
+  },
+  {
+    id: 'azuki', name: 'アズキ', fam: 3, sub: 'マメ科',
+    tip: 'あんこやお赤飯に使われる赤紫色のマメ科の穀類。',
+    svg: () => wrapSvg(`
+      <ellipse cx="36" cy="44" rx="13" ry="10" transform="rotate(-20 36 44)" fill="#991b1b"/>
+      <ellipse cx="64" cy="46" rx="13" ry="10" transform="rotate(20 64 46)" fill="#7f1d1d"/>
+      <ellipse cx="50" cy="68" rx="14" ry="10" fill="#b91c1c"/>
+      <path d="M32 41 H40 M60 43 H68 M46 65 H54" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+    `)
+  },
+
+  // ================= [4] その他 (13種) =================
+  {
+    id: 'carrot', name: 'ニンジン', fam: 4, sub: 'セリ科（その他）',
+    tip: 'β-カロテン豊富な緑黄色野菜。実は「セリ科」なのでその他カゴへ！',
+    svg: () => wrapSvg(`
+      <path d="M46 28 C38 14 34 10 42 10 M50 28 V8 M54 28 C62 14 66 10 58 10" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/>
+      <path d="M36 28 L64 28 L52 88 Q50 92 48 88 Z" fill="#f97316"/>
+      <path d="M40 42 H50 M48 56 H58 M44 70 H52" stroke="#c2410c" stroke-width="2.2" stroke-linecap="round"/>
+    `)
+  },
+  {
+    id: 'onion', name: 'タマネギ', fam: 4, sub: 'ヒガンバナ科（その他）',
+    tip: '私たちが食べている丸い部分は、実は「葉（鱗茎）」！ヒガンバナ科。',
+    svg: () => wrapSvg(`
+      <path d="M50 14 L44 28 C28 36 24 62 36 78 Q50 86 64 78 C76 62 72 36 56 28 Z" fill="#d97706"/>
+      <path d="M50 18 C38 36 36 62 44 80 M50 18 C62 36 64 62 56 80 M50 18 V82" fill="none" stroke="#92400e" stroke-width="1.8"/>
+    `)
+  },
+  {
+    id: 'negi', name: 'ネギ（長ネギ）', fam: 4, sub: 'ヒガンバナ科（その他）',
+    tip: '土寄せして白い部分を長く育てるヒガンバナ科（ネギ属）の野菜。',
+    svg: () => wrapSvg(`
+      <path d="M42 86 V46 L32 16 M58 86 V46 L68 16 M50 48 V12" fill="none" stroke="#22c55e" stroke-width="6" stroke-linecap="round"/>
+      <rect x="40" y="46" width="20" height="40" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    `)
+  },
+  {
+    id: 'garlic', name: 'ニンニク', fam: 4, sub: 'ヒガンバナ科（その他）',
+    tip: '香り成分アリシンを含むヒガンバナ科（ネギ属）の香味野菜。',
+    svg: () => wrapSvg(`
+      <path d="M50 16 L46 30 C30 36 26 62 36 76 Q50 84 64 76 C74 62 70 36 54 30 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+      <path d="M44 32 C38 48 38 64 42 78 M56 32 C62 48 62 64 58 78" fill="none" stroke="#94a3b8" stroke-width="1.8"/>
+    `)
+  },
+  {
+    id: 'lettuce', name: 'レタス', fam: 4, sub: 'キク科（その他）',
+    tip: 'キャベツにそっくりだけど、実はタンポポと同じ「キク科」！',
+    svg: () => wrapSvg(`
+      <circle cx="50" cy="52" r="32" fill="#86efac"/>
+      <path d="M24 44 Q38 24 56 34 Q74 26 78 50 Q72 76 46 78 Q22 72 24 44 Z" fill="#4ade80" stroke="#16a34a" stroke-width="2"/>
+      <path d="M34 52 Q50 38 66 54" fill="none" stroke="#dcfce7" stroke-width="2.5" stroke-linecap="round"/>
+    `)
+  },
+  {
+    id: 'gobou', name: 'ゴボウ', fam: 4, sub: 'キク科（その他）',
+    tip: '食物繊維たっぷりの根菜。こちらも実は「キク科」の植物！',
+    svg: () => wrapSvg(`
+      <path d="M68 16 L28 84" stroke="#78350f" stroke-width="10" stroke-linecap="round"/>
+      <path d="M56 34 L48 30 M46 52 L54 56 M38 68 L30 64" stroke="#451a03" stroke-width="2.5" stroke-linecap="round"/>
+    `)
+  },
+  {
+    id: 'shungiku', name: 'シュンギク', fam: 4, sub: 'キク科（その他）',
+    tip: '名前の通り「キク科」の葉菜類。特有の香りと苦味がある。',
+    svg: () => wrapSvg(`
+      <path d="M50 86 V24" stroke="#16a34a" stroke-width="5" stroke-linecap="round"/>
+      <path d="M50 70 L28 56 L36 50 L50 60 M50 56 L72 42 L64 36 L50 46 M50 42 L30 28 L38 22 L50 32" fill="#22c55e"/>
+    `)
+  },
+  {
+    id: 'sweetpotato', name: 'サツマイモ', fam: 4, sub: 'ヒルガオ科（その他）',
+    tip: '【重要】ジャガイモ（ナス科）と違い、アサガオと同じ「ヒルガオ科」！',
+    svg: () => wrapSvg(`
+      <path d="M22 68 C26 42 54 24 78 30 C74 56 46 76 22 68 Z" fill="#9d174d"/>
+      <ellipse cx="48" cy="48" rx="16" ry="7" transform="rotate(-35 48 48)" fill="#f472b6" opacity="0.4"/>
+    `)
+  },
+  {
+    id: 'satoimo', name: 'サトイモ', fam: 4, sub: 'サトイモ科（その他）',
+    tip: '親イモの周りに子イモ・孫イモが増える「サトイモ科」の野菜。',
+    svg: () => wrapSvg(`
+      <ellipse cx="50" cy="54" rx="22" ry="28" fill="#78350f"/>
+      <path d="M30 44 Q50 48 70 44 M29 56 Q50 60 71 56 M33 68 Q50 72 67 68" fill="none" stroke="#451a03" stroke-width="2.5"/>
+    `)
+  },
+  {
+    id: 'corn', name: 'トウモロコシ', fam: 4, sub: 'イネ科（その他）',
+    tip: 'イネやムギと同じ「イネ科」の穀類。ヒゲの数だけ粒がある！',
+    svg: () => wrapSvg(`
+      <ellipse cx="50" cy="50" rx="16" ry="30" fill="#facc15"/>
+      <path d="M38 36 H62 M36 46 H64 M36 56 H64 M40 66 H60 M46 22 V78 M54 22 V78" stroke="#ca8a04" stroke-width="1.8"/>
+      <path d="M34 44 C26 64 34 82 50 86 C40 72 40 56 34 44 Z" fill="#16a34a"/>
+      <path d="M66 44 C74 64 66 82 50 86 C60 72 60 56 66 44 Z" fill="#22c55e"/>
+    `)
+  },
+  {
+    id: 'strawberry', name: 'イチゴ', fam: 4, sub: 'バラ科（その他）',
+    tip: '【ひっかけ注意】実はサクラやリンゴと同じ「バラ科」の多年草！',
+    svg: () => wrapSvg(`
+      <path d="M30 34 C24 54 38 80 50 86 C62 80 76 54 70 34 Q50 28 30 34 Z" fill="#ef4444"/>
+      <path d="M50 22 L34 32 L46 34 L50 42 L54 34 L66 32 Z" fill="#16a34a"/>
+      <circle cx="42" cy="48" r="1.5" fill="#fef08a"/><circle cx="58" cy="48" r="1.5" fill="#fef08a"/>
+      <circle cx="50" cy="58" r="1.5" fill="#fef08a"/><circle cx="44" cy="68" r="1.5" fill="#fef08a"/>
+      <circle cx="56" cy="68" r="1.5" fill="#fef08a"/>
+    `)
+  },
+  {
+    id: 'spinach', name: 'ホウレンソウ', fam: 4, sub: 'ヒユ科（その他）',
+    tip: '鉄分・ビタミン豊富な緑黄色野菜。根元が赤く「ヒユ科」に属する。',
+    svg: () => wrapSvg(`
+      <path d="M46 86 L50 76 L54 86 Z" fill="#e11d48"/>
+      <path d="M50 76 L34 46 M50 76 L50 38 M50 76 L66 46" stroke="#22c55e" stroke-width="3.5"/>
+      <path d="M30 48 L22 32 L34 20 L42 34 Z" fill="#15803d"/>
+      <path d="M70 48 L78 32 L66 20 L58 34 Z" fill="#15803d"/>
+      <path d="M50 42 L40 24 L50 12 L60 24 Z" fill="#16a34a"/>
+    `)
+  },
+  {
+    id: 'renkon', name: 'レンコン', fam: 4, sub: 'ハス科（その他）',
+    tip: '泥の中でも空気を通す穴が空いている「ハス科」の地下茎（蓮根）。',
+    svg: () => wrapSvg(`
+      <circle cx="50" cy="52" r="30" fill="#fde68a" stroke="#d97706" stroke-width="2.5"/>
+      <circle cx="50" cy="52" r="4" fill="#92400e"/>
+      <circle cx="50" cy="34" r="4.5" fill="#92400e"/><circle cx="50" cy="70" r="4.5" fill="#92400e"/>
+      <circle cx="34" cy="43" r="4.5" fill="#92400e"/><circle cx="66" cy="43" r="4.5" fill="#92400e"/>
+      <circle cx="34" cy="61" r="4.5" fill="#92400e"/><circle cx="66" cy="61" r="4.5" fill="#92400e"/>
+    `)
+  }
+];
+
+/**
+ * ============================================================================
+ * 2. 全20種類の称号・実績データ
+ * ============================================================================
+ */
+const TITLES = [
+  { id: 't01', name: '見習い農家', desc: '野菜仕分けの世界へようこそ！（初期称号）', icon: 'fa-seedling', check: (s) => true },
+  { id: 't02', name: '初出荷達成！', desc: '累計で1箱以上カゴを出荷する', icon: 'fa-box-open', check: (s) => s.totalShipped >= 1 },
+  { id: 't03', name: 'アブラナ科博士', desc: 'アブラナ科の野菜を累計15個正しく仕分ける', icon: 'fa-leaf', check: (s) => s.famCorrect[0] >= 15 },
+  { id: 't04', name: 'ウリ科マスター', desc: 'ウリ科の野菜を累計15個正しく仕分ける', icon: 'fa-sun', check: (s) => s.famCorrect[1] >= 15 },
+  { id: 't05', name: 'ナス科ソムリエ', desc: 'ナス科（ジャガイモ含む）を累計15個正しく仕分ける', icon: 'fa-gem', check: (s) => s.famCorrect[2] >= 15 },
+  { id: 't06', name: 'マメ科の匠', desc: 'マメ科（ラッカセイ含む）を累計15個正しく仕分ける', icon: 'fa-spa', check: (s) => s.famCorrect[3] >= 15 },
+  { id: 't07', name: '分類の魔術師', desc: '「その他」の野菜を累計20個正しく仕分ける', icon: 'fa-wand-magic-sparkles', check: (s) => s.famCorrect[4] >= 20 },
+  { id: 't08', name: '輪作の達人', desc: '異なる科を連続出荷して5コンボ以上達成する', icon: 'fa-arrows-rotate', check: (s) => s.maxCombo >= 5 },
+  { id: 't09', name: '連作障害バスター', desc: '10コンボ以上を達成する', icon: 'fa-shield-halved', check: (s) => s.maxCombo >= 10 },
+  { id: 't10', name: '豊作フィーバー王', desc: '豊作フィーバーモードに3回以上突入する', icon: 'fa-fire', check: (s) => s.feverCount >= 3 },
+  { id: 't11', name: 'スピード出荷職人', desc: 'ハードドロップを累計30回使用する', icon: 'fa-angles-down', check: (s) => s.hardDrops >= 30 },
+  { id: 't12', name: '出荷ベテラン', desc: '累計出荷箱数が20箱に到達する', icon: 'fa-truck-fast', check: (s) => s.totalShipped >= 20 },
+  { id: 't13', name: '全国出荷エース', desc: '累計出荷箱数が50箱に到達する', icon: 'fa-award', check: (s) => s.totalShipped >= 50 },
+  { id: 't14', name: 'ハイスコア1万点', desc: '1プレイで10,000点以上を獲得する', icon: 'fa-star', check: (s) => s.highScore >= 10000 },
+  { id: 't15', name: 'ハイスコア3万点', desc: '1プレイで30,000点以上を獲得する', icon: 'fa-crown', check: (s) => s.highScore >= 30000 },
+  { id: 't16', name: '図鑑ハンター', desc: '野菜図鑑を24種類以上（半分）解放する', icon: 'fa-book', check: (s) => Object.keys(s.dexCorrect).length >= 24 },
+  { id: 't17', name: '全48種コンプリート', desc: '全48種類の野菜すべてを1回以上正しく仕分ける', icon: 'fa-book-open', check: (s) => Object.keys(s.dexCorrect).length >= 48 },
+  { id: 't18', name: 'タイムアタックの星', desc: 'タイムアタックモードで8,000点以上達成', icon: 'fa-stopwatch', check: (s) => s.taHighScore >= 8000 },
+  { id: 't19', name: '生物育成テスト満点級', desc: 'ヒントOFFの状態で1プレイ20個以上連続正解', icon: 'fa-graduation-cap', check: (s) => s.noHintStreak >= 20 },
+  { id: 't20', name: '伝説の農業マイスター', desc: '称号を15個以上解放した真のマスター', icon: 'fa-trophy', check: (s) => s.unlockedTitles.length >= 15 }
+];
+
+/**
+ * ============================================================================
+ * 3. Web Audio API 効果音エンジン（外部ファイル不要・絶対鳴る）
+ * ============================================================================
+ */
+class SoundFX {
+  constructor() {
+    this.ctx = null;
+    this.enabled = true;
+  }
+  init() {
+    if (!this.ctx) {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+  }
+  playTone(freq, type, duration, vol = 0.15, slideFreq = null) {
+    if (!this.enabled) return;
+    this.init();
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+    if (slideFreq) {
+      osc.frequency.exponentialRampToValueAtTime(slideFreq, this.ctx.currentTime + duration);
+    }
+    gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start();
+    osc.stop(this.ctx.currentTime + duration);
+  }
+  move() { this.playTone(320, 'sine', 0.06, 0.08); }
+  hold() { this.playTone(440, 'triangle', 0.12, 0.12, 660); }
+  drop() { this.playTone(260, 'triangle', 0.1, 0.14, 140); }
+  correct(combo = 1) {
+    const base = 523.25 * Math.pow(1.06, Math.min(combo, 12));
+    this.playTone(base, 'sine', 0.14, 0.16);
+    setTimeout(() => this.playTone(base * 1.25, 'sine', 0.18, 0.16), 60);
+  }
+  ship() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      setTimeout(() => this.playTone(f, 'triangle', 0.22, 0.18), i * 65);
+    });
+  }
+  fever() {
+    [587.33, 739.99, 880, 1174.66, 1479.98].forEach((f, i) => {
+      setTimeout(() => this.playTone(f, 'sawtooth', 0.25, 0.12), i * 55);
+    });
+  }
+  wrong() {
+    this.playTone(170, 'sawtooth', 0.25, 0.18, 110);
+  }
+}
+const sfx = new SoundFX();
+
+/**
+ * ============================================================================
+ * 4. 永続化データ管理 (localStorage)
+ * ============================================================================
+ */
+const STORAGE_KEY = 'veggie_sorter_master_dx_v1';
+let saveData = {
+  highScore: 0,
+  taHighScore: 0,
+  totalShipped: 0,
+  maxCombo: 0,
+  feverCount: 0,
+  hardDrops: 0,
+  noHintStreak: 0,
+  famCorrect: [0, 0, 0, 0, 0],
+  dexSeen: {},
+  dexCorrect: {},
+  unlockedTitles: ['t01'],
+  equippedTitle: 't01'
+};
+
+function loadSaveData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      saveData = { ...saveData, ...parsed };
+    }
+  } catch (e) { console.warn(e); }
+}
+
+function persistSaveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
+  } catch (e) { console.warn(e); }
+}
+
+/**
+ * ============================================================================
+ * 5. ゲーム状態＆メインループ
+ * ============================================================================
+ */
+let gameState = {
+  running: false,
+  paused: false,
+  mode: 'endless', // 'endless' | 'timeattack' | 'practice'
+  score: 0,
+  level: 1,
+  combo: 0,
+  sessionMaxCombo: 0,
+  shipped: 0,
+  lives: 3,
+  feverGauge: 0,
+  feverActive: false,
+  feverTimer: 0,
+  timeLeft: 90.0,
+  hintOn: false,
+  lastShippedFam: -1,
+  currentNoHintStreak: 0,
+  totalAttempts: 0,
+  correctAttempts: 0,
+  mistakes: [],
+
+  // ピース操作
+  activeVeggie: null,
+  lane: 2,
+  yPos: 0, // 0 〜 100 (%)
+  queue: [],
+  holdVeggie: null,
+  canHold: true,
+
+  // 5つのカゴの中身（各カゴ最大5個: { type: 'veggie'|'junk', veggie?: obj }）
+  baskets: [[], [], [], [], []]
+};
+
+let lastFrameTime = 0;
+let animFrameId = null;
+let sessionNewTitles = [];
+
+// 初期化
+loadSaveData();
+updateHeaderAndStatsUI();
+renderEncyclopedia('ALL');
+renderTitlesGallery();
+
+function startGame(mode) {
+  sfx.init();
+  sfx.ship();
+  gameState = {
+    running: true,
+    paused: false,
+    mode,
+    score: 0,
+    level: 1,
+    combo: 0,
+    sessionMaxCombo: 0,
+    shipped: 0,
+    lives: mode === 'practice' ? 99 : 3,
+    feverGauge: 0,
+    feverActive: false,
+    feverTimer: 0,
+    timeLeft: 90.0,
+    hintOn: mode === 'practice',
+    lastShippedFam: -1,
+    currentNoHintStreak: 0,
+    totalAttempts: 0,
+    correctAttempts: 0,
+    mistakes: [],
+    activeVeggie: null,
+    lane: 2,
+    yPos: 0,
+    queue: [],
+    holdVeggie: null,
+    canHold: true,
+    baskets: [[], [], [], [], []]
+  };
+  sessionNewTitles = [];
+
+  // UI切り替え
+  document.getElementById('startOverlay').classList.add('hidden');
+  document.getElementById('gameoverOverlay').classList.add('hidden');
+  document.getElementById('pauseOverlay').classList.add('hidden');
+  document.getElementById('btnPause').classList.remove('hidden');
+  document.getElementById('activePiece').classList.remove('hidden');
+  document.getElementById('ghostIndicator').classList.remove('hidden');
+  document.getElementById('appBody').classList.remove('fever-bg');
+
+  const modeNames = { endless: 'エンドレス', timeattack: 'タイムアタック', practice: 'ヒント練習' };
+  document.getElementById('modeBadge').textContent = modeNames[mode];
+  document.getElementById('timerPanel').classList.toggle('hidden', mode !== 'timeattack');
+  document.getElementById('rotationHistory').innerHTML = '<div class="text-slate-500 text-[11px] text-center py-4">カゴに同じ科を5個積むと<br>出荷＆ボーナス発生！</div>';
+
+  updateHintUI();
+  renderHoldSlot();
+  renderAllBaskets();
+
+  // 初期キュー生成（バランスよく48種から抽選）
+  for (let i = 0; i < 4; i++) {
+    gameState.queue.push(pickRandomVeggie());
+  }
+  spawnNextVeggie();
+  updateHUD();
+
+  if (animFrameId) cancelAnimationFrame(animFrameId);
+  lastFrameTime = performance.now();
+  animFrameId = requestAnimationFrame(gameLoop);
+}
+
+function restartCurrentMode() {
+  startGame(gameState.mode);
+}
+
+function returnToTitle() {
+  gameState.running = false;
+  if (animFrameId) cancelAnimationFrame(animFrameId);
+  document.getElementById('startOverlay').classList.remove('hidden');
+  document.getElementById('gameoverOverlay').classList.add('hidden');
+  document.getElementById('pauseOverlay').classList.add('hidden');
+  document.getElementById('btnPause').classList.add('hidden');
+  document.getElementById('activePiece').classList.add('hidden');
+  document.getElementById('ghostIndicator').classList.add('hidden');
+  document.getElementById('appBody').classList.remove('fever-bg');
+  updateHeaderAndStatsUI();
+}
+
+function pickRandomVeggie() {
+  // 未発見野菜を少し優先して出やすくする親切設計
+  const unseen = VEGGIES.filter(v => !saveData.dexCorrect[v.id]);
+  if (unseen.length > 0 && Math.random() < 0.35) {
+    return unseen[Math.floor(Math.random() * unseen.length)];
+  }
+  return VEGGIES[Math.floor(Math.random() * VEGGIES.length)];
+}
+
+function spawnNextVeggie() {
+  gameState.activeVeggie = gameState.queue.shift();
+  gameState.queue.push(pickRandomVeggie());
+  gameState.lane = 2;
+  gameState.yPos = 0;
+  gameState.canHold = true;
+
+  // 図鑑「遭遇済み」記録
+  saveData.dexSeen[gameState.activeVeggie.id] = (saveData.dexSeen[gameState.activeVeggie.id] || 0) + 1;
+
+  renderActivePiece();
+  renderNextQueue();
+}
+
+function gameLoop(now) {
+  if (!gameState.running) return;
+  const dt = Math.min((now - lastFrameTime) / 1000, 0.1);
+  lastFrameTime = now;
+
+  if (!gameState.paused) {
+    // タイムアタックタイマー
+    if (gameState.mode === 'timeattack') {
+      gameState.timeLeft -= dt;
+      if (gameState.timeLeft <= 0) {
+        gameState.timeLeft = 0;
+        document.getElementById('timerDisplay').textContent = '0.0s';
+        endGame('TIME UP!');
+        return;
+      }
+      document.getElementById('timerDisplay').textContent = gameState.timeLeft.toFixed(1) + 's';
+    }
+
+    // フィーバータイマー
+    if (gameState.feverActive) {
+      gameState.feverTimer -= dt;
+      gameState.feverGauge = Math.max(0, (gameState.feverTimer / 10) * 100);
+      if (gameState.feverTimer <= 0) {
+        gameState.feverActive = false;
+        gameState.feverGauge = 0;
+        document.getElementById('appBody').classList.remove('fever-bg');
+      }
+      updateFeverUI();
+    }
+
+    // 自然落下速度（練習モードはゆっくり、レベル上昇で加速）
+    const baseSpeed = gameState.mode === 'practice' ? 11 : (14 + (gameState.level - 1) * 2.2);
+    gameState.yPos += baseSpeed * dt;
+
+    if (gameState.yPos >= 84) {
+      landVeggie();
+    } else {
+      updateActivePiecePosition();
+    }
+  }
+
+  animFrameId = requestAnimationFrame(gameLoop);
+}
+
+/**
+ * ============================================================================
+ * 6. プレイヤー操作（移動・ドロップ・ホールド）
+ * ============================================================================
+ */
+function moveLane(dir) {
+  if (!gameState.running || gameState.paused) return;
+  const next = Math.max(0, Math.min(4, gameState.lane + dir));
+  if (next !== gameState.lane) {
+    gameState.lane = next;
+    sfx.move();
+    updateActivePiecePosition();
+  }
+}
+
+function selectLane(laneIdx) {
+  if (!gameState.running || gameState.paused) return;
+  gameState.lane = laneIdx;
+  sfx.move();
+  updateActivePiecePosition();
+}
+
+function selectLaneAndDrop(laneIdx) {
+  if (!gameState.running || gameState.paused) return;
+  gameState.lane = laneIdx;
+  updateActivePiecePosition();
+  hardDrop();
+}
+
+function softDropStep() {
+  if (!gameState.running || gameState.paused) return;
+  gameState.yPos += 14;
+  if (gameState.yPos >= 84) {
+    landVeggie();
+  } else {
+    updateActivePiecePosition();
+  }
+}
+
+function hardDrop() {
+  if (!gameState.running || gameState.paused) return;
+  saveData.hardDrops++;
+  sfx.drop();
+  gameState.yPos = 84;
+  updateActivePiecePosition();
+  landVeggie();
+}
+
+function holdVeggie() {
+  if (!gameState.running || gameState.paused || !gameState.canHold) return;
+  sfx.hold();
+  const temp = gameState.activeVeggie;
+  if (gameState.holdVeggie) {
+    gameState.activeVeggie = gameState.holdVeggie;
+    gameState.holdVeggie = temp;
+    gameState.yPos = 0;
+    gameState.lane = 2;
+    renderActivePiece();
+  } else {
+    gameState.holdVeggie = temp;
+    spawnNextVeggie();
+  }
+  gameState.canHold = false;
+  renderHoldSlot();
+}
+
+function toggleHintMode() {
+  gameState.hintOn = !gameState.hintOn;
+  updateHintUI();
+  renderActivePiece();
+}
+
+function updateHintUI() {
+  document.getElementById('hintStatusText').textContent = gameState.hintOn ? 'ON' : 'OFF';
+  const btn = document.getElementById('btnHintToggle');
+  if (gameState.hintOn) {
+    btn.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/30 border border-amber-400 text-amber-200 transition cursor-pointer';
+  } else {
+    btn.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 border border-slate-600 text-slate-300 hover:bg-slate-700 transition cursor-pointer';
+  }
+}
+
+function togglePause() {
+  if (!gameState.running) return;
+  gameState.paused = !gameState.paused;
+  document.getElementById('pauseOverlay').classList.toggle('hidden', !gameState.paused);
+  document.getElementById('pauseIcon').className = gameState.paused ? 'fa-solid fa-play text-xs' : 'fa-solid fa-pause text-xs';
+}
+
+function toggleSound() {
+  sfx.enabled = !sfx.enabled;
+  document.getElementById('soundIcon').className = sfx.enabled ? 'fa-solid fa-volume-high text-xs' : 'fa-solid fa-volume-xmark text-xs text-rose-400';
+}
+
+/**
+ * ============================================================================
+ * 7. 着地判定・カゴ積み上げ・出荷（ライン消去）・輪作コンボ
+ * ============================================================================
+ */
+function landVeggie() {
+  const veg = gameState.activeVeggie;
+  const targetLane = gameState.lane;
+  const isCorrect = (veg.fam === targetLane);
+  gameState.totalAttempts++;
+
+  if (isCorrect) {
+    // 正解処理
+    gameState.correctAttempts++;
+    gameState.combo++;
+    if (gameState.combo > gameState.sessionMaxCombo) gameState.sessionMaxCombo = gameState.combo;
+    if (gameState.combo > saveData.maxCombo) saveData.maxCombo = gameState.combo;
+
+    if (!gameState.hintOn) {
+      gameState.currentNoHintStreak++;
+      if (gameState.currentNoHintStreak > saveData.noHintStreak) {
+        saveData.noHintStreak = gameState.currentNoHintStreak;
+      }
+    } else {
+      gameState.currentNoHintStreak = 0;
+    }
+
+    // 図鑑＆科別実績記録
+    saveData.dexCorrect[veg.id] = (saveData.dexCorrect[veg.id] || 0) + 1;
+    saveData.famCorrect[veg.fam]++;
+
+    // スコア計算（フィーバー中は2倍）
+    const mult = gameState.feverActive ? 2 : 1;
+    const pts = (150 + gameState.combo * 25) * mult;
+    gameState.score += pts;
+
+    // フィーバーゲージ上昇
+    if (!gameState.feverActive) {
+      gameState.feverGauge = Math.min(100, gameState.feverGauge + 14);
+      if (gameState.feverGauge >= 100) {
+        triggerFever();
+      }
+    }
+
+    sfx.correct(gameState.combo);
+    spawnFloatingText(targetLane, `NICE! +${pts}`, '#4ade80');
+
+    // カゴに追加
+    const basket = gameState.baskets[targetLane];
+    basket.push({ type: 'veggie', veggie: veg });
+
+    // 【修正済】5個揃ったら先に出荷処理を実行し、消去後にまだ溢れている場合のみゲームオーバー
+    if (basket.length >= 5) {
+      shipBasket(targetLane);
+    }
+    if (gameState.baskets[targetLane].length > 5 && gameState.mode !== 'practice') {
+      renderAllBaskets();
+      endGame('カゴが溢れてしまった！');
+      return;
+    }
+
+  } else {
+    // 不正解処理
+    gameState.combo = 0;
+    gameState.currentNoHintStreak = 0;
+    sfx.wrong();
+
+    // 間違いリストへ記録（復習用）
+    if (!gameState.mistakes.some(m => m.id === veg.id)) {
+      gameState.mistakes.push(veg);
+    }
+
+    const correctFamName = FAMILIES[veg.fam].name;
+    spawnFloatingText(targetLane, `MISS! 正解は「${correctFamName}」`, '#fb7185');
+
+    // 画面シェイク
+    const pf = document.getElementById('playfield');
+    pf.classList.remove('animate-shake');
+    void pf.offsetWidth;
+    pf.classList.add('animate-shake');
+
+    // おじゃまブロックをカゴに1段積む
+    const basket = gameState.baskets[targetLane];
+    basket.push({ type: 'junk' });
+
+    if (gameState.mode !== 'practice') {
+      gameState.lives--;
+      if (gameState.lives <= 0 || basket.length > 5) {
+        renderAllBaskets();
+        updateHUD();
+        endGame(basket.length > 5 ? 'カゴが満杯になった！' : 'ライフが0になった！');
+        return;
+      }
+    } else if (basket.length > 5) {
+      // 練習モードで満杯になったら自動クリア
+      gameState.baskets[targetLane] = [];
+    }
+  }
+
+  renderAllBaskets();
+  checkTitleUnlocks();
+  updateHUD();
+  spawnNextVeggie();
+}
+
+function shipBasket(laneIdx) {
+  sfx.ship();
+  gameState.baskets[laneIdx] = [];
+  gameState.shipped++;
+  saveData.totalShipped++;
+
+  // レベルアップ（3箱出荷ごとにレベル+1）
+  gameState.level = Math.floor(gameState.shipped / 3) + 1;
+
+  // 輪作コンボ判定（前回出荷したカゴと違う科なら輪作ボーナス！）
+  const isRotation = (gameState.lastShippedFam !== -1 && gameState.lastShippedFam !== laneIdx);
+  gameState.lastShippedFam = laneIdx;
+
+  const mult = gameState.feverActive ? 2 : 1;
+  const shipBonus = (isRotation ? 1200 : 600) * mult;
+  gameState.score += shipBonus;
+
+  // タイムアタックなら出荷で+4秒ボーナス！
+  if (gameState.mode === 'timeattack') {
+    gameState.timeLeft = Math.min(99.9, gameState.timeLeft + 4.0);
+    spawnFloatingText(laneIdx, `出荷完了 +4.0s!`, '#38bdf8');
+  }
+
+  // カゴ発光アニメーション
+  const card = document.getElementById(`basket-${laneIdx}`);
+  card.classList.remove('animate-ship');
+  void card.offsetWidth;
+  card.classList.add('animate-ship');
+
+  spawnFloatingText(
+    laneIdx,
+    isRotation ? `輪作出荷ボーナス! +${shipBonus}` : `1箱出荷完了! +${shipBonus}`,
+    isRotation ? '#facc15' : '#34d399'
+  );
+
+  // 輪作履歴パネルに追加
+  addRotationHistory(laneIdx, isRotation, shipBonus);
+}
+
+function triggerFever() {
+  gameState.feverActive = true;
+  gameState.feverTimer = 10.0;
+  saveData.feverCount++;
+  sfx.fever();
+  document.getElementById('appBody').classList.add('fever-bg');
+  spawnFloatingText(2, '🔥 豊作フィーバー突入！スコア2倍！ 🔥', '#fde047');
+}
+
+function addRotationHistory(laneIdx, isRotation, pts) {
+  const hist = document.getElementById('rotationHistory');
+  if (hist.querySelector('.text-slate-500')) hist.innerHTML = '';
+  const fam = FAMILIES[laneIdx];
+  const div = document.createElement('div');
+  div.className = `flex items-center justify-between px-2 py-1 rounded-lg border text-[11px] font-bold animate-pop ${fam.badgeBg}`;
+  div.innerHTML = `
+    <span>${fam.name} 出荷</span>
+    <span class="text-[10px] ${isRotation ? 'text-amber-300 font-black' : 'text-slate-300'}">
+      ${isRotation ? '★輪作+' + pts : '+' + pts}
+    </span>
+  `;
+  hist.prepend(div);
+  if (hist.children.length > 8) hist.removeChild(hist.lastChild);
+}
+
+function endGame(reasonText) {
+  gameState.running = false;
+  if (animFrameId) cancelAnimationFrame(animFrameId);
+  document.getElementById('appBody').classList.remove('fever-bg');
+  document.getElementById('btnPause').classList.add('hidden');
+
+  // ハイスコア更新
+  if (gameState.score > saveData.highScore) saveData.highScore = gameState.score;
+  if (gameState.mode === 'timeattack' && gameState.score > saveData.taHighScore) {
+    saveData.taHighScore = gameState.score;
+  }
+
+  checkTitleUnlocks();
+  persistSaveData();
+  updateHeaderAndStatsUI();
+  renderEncyclopedia('ALL');
+  renderTitlesGallery();
+
+  // リザルト表示
+  document.getElementById('resultBadge').textContent = reasonText;
+  document.getElementById('resultHeading').textContent = gameState.score >= 10000 ? '大豊作！素晴らしい仕分け！' : 'お疲れさまでした！';
+  document.getElementById('resScore').textContent = gameState.score.toLocaleString();
+  document.getElementById('resShipped').textContent = `${gameState.shipped}箱`;
+  document.getElementById('resCombo').textContent = `${gameState.sessionMaxCombo}連鎖`;
+  const acc = gameState.totalAttempts > 0 ? Math.round((gameState.correctAttempts / gameState.totalAttempts) * 100) : 100;
+  document.getElementById('resAccuracy').textContent = `${acc}%`;
+
+  // 新規獲得称号
+  const newTitlesBox = document.getElementById('newTitlesBox');
+  const newTitlesList = document.getElementById('newTitlesList');
+  if (sessionNewTitles.length > 0) {
+    newTitlesBox.classList.remove('hidden');
+    newTitlesList.innerHTML = sessionNewTitles.map(t => `
+      <span class="px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black">
+        <i class="fa-solid ${t.icon} mr-1"></i>${t.name}
+      </span>
+    `).join('');
+  } else {
+    newTitlesBox.classList.add('hidden');
+  }
+
+  // 間違えた野菜の復習
+  const mistakeBox = document.getElementById('mistakeReviewBox');
+  const mistakeList = document.getElementById('mistakeReviewList');
+  if (gameState.mistakes.length > 0) {
+    mistakeBox.classList.remove('hidden');
+    mistakeList.innerHTML = gameState.mistakes.map(m => `
+      <div class="flex items-center gap-2 bg-slate-950/80 p-1.5 rounded-lg border border-slate-800">
+        <div class="w-8 h-8 shrink-0">${m.svg()}</div>
+        <div class="min-w-0">
+          <div class="text-xs font-black text-white truncate">${m.name} → <span class="text-amber-300">${FAMILIES[m.fam].name}</span></div>
+          <div class="text-[10px] text-slate-400 truncate">${m.sub}</div>
+        </div>
+      </div>
+    `).join('');
+  } else {
+    mistakeBox.classList.add('hidden');
+  }
+
+  document.getElementById('gameoverOverlay').classList.remove('hidden');
+}
+
+/**
+ * ============================================================================
+ * 8. 描画・UI更新関数
+ * ============================================================================
+ */
+function renderActivePiece() {
+  const v = gameState.activeVeggie;
+  if (!v) return;
+  document.getElementById('currentVeggieName').textContent = v.name;
+  document.getElementById('currentVeggieHint').textContent = v.tip;
+  document.getElementById('activeVeggieSvg').innerHTML = v.svg();
+  document.getElementById('activeVeggieLabel').textContent = v.name;
+  document.getElementById('ghostSvgWrap').innerHTML = v.svg();
+
+  const famHint = document.getElementById('activeFamilyHint');
+  if (gameState.hintOn) {
+    famHint.textContent = FAMILIES[v.fam].name;
+    famHint.classList.remove('hidden');
+  } else {
+    famHint.classList.add('hidden');
+  }
+  updateActivePiecePosition();
+}
+
+function updateActivePiecePosition() {
+  const piece = document.getElementById('activePiece');
+  const ghost = document.getElementById('ghostIndicator');
+  const leftPct = gameState.lane * 20;
+  piece.style.left = `${leftPct}%`;
+  piece.style.top = `${gameState.yPos}%`;
+  ghost.style.left = `${leftPct}%`;
+
+  // レーンハイライト
+  document.querySelectorAll('.lane-col').forEach((col, idx) => {
+    col.style.backgroundColor = idx === gameState.lane ? 'rgba(255, 255, 255, 0.06)' : '';
+  });
+}
+
+function renderNextQueue() {
+  const container = document.getElementById('nextQueue');
+  container.innerHTML = gameState.queue.slice(0, 3).map((v, i) => `
+    <div class="flex items-center gap-2.5 p-1.5 rounded-xl bg-slate-950/70 border ${i === 0 ? 'border-emerald-400/60' : 'border-slate-800'}">
+      <div class="w-10 h-10 shrink-0">${v.svg()}</div>
+      <div class="min-w-0 flex-1">
+        <div class="text-[10px] font-black ${i === 0 ? 'text-emerald-300' : 'text-slate-400'}">NEXT ${i + 1}</div>
+        <div class="text-xs font-black text-white truncate">${v.name}</div>
+        ${gameState.hintOn ? `<div class="text-[10px] font-bold text-amber-300">${FAMILIES[v.fam].name}</div>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderHoldSlot() {
+  const slot = document.getElementById('holdSlot');
+  const nameEl = document.getElementById('holdName');
+  if (gameState.holdVeggie) {
+    slot.innerHTML = `<div class="w-12 h-12 lg:w-16 lg:h-16">${gameState.holdVeggie.svg()}</div>`;
+    nameEl.textContent = gameState.holdVeggie.name;
+  } else {
+    slot.innerHTML = `<span class="text-[10px] text-slate-500 font-bold">EMPTY</span>`;
+    nameEl.textContent = '-';
+  }
+}
+
+function renderAllBaskets() {
+  for (let i = 0; i < 5; i++) {
+    const stackEl = document.getElementById(`basket-stack-${i}`);
+    const countEl = document.getElementById(`basket-count-${i}`);
+    const items = gameState.baskets[i];
+    countEl.textContent = `${items.length}/5`;
+
+    stackEl.innerHTML = items.map(item => {
+      if (item.type === 'veggie') {
+        return `
+          <div class="w-full h-2.5 sm:h-3 rounded bg-emerald-400/90 border border-emerald-200 flex items-center justify-center px-1 overflow-hidden animate-pop">
+            <span class="text-[8px] font-black text-slate-950 truncate leading-none">${item.veggie.name}</span>
+          </div>
+        `;
+      } else {
+        return `
+          <div class="w-full h-2.5 sm:h-3 rounded bg-slate-600 border border-slate-400 flex items-center justify-center px-1 animate-pop">
+            <span class="text-[8px] font-black text-slate-200 leading-none">× 混入</span>
+          </div>
+        `;
+      }
+    }).join('');
+  }
+}
+
+function updateHUD() {
+  document.getElementById('scoreDisplay').textContent = gameState.score.toLocaleString();
+  document.getElementById('levelDisplay').textContent = gameState.level;
+  document.getElementById('comboDisplay').textContent = gameState.combo;
+  document.getElementById('shippedDisplay').textContent = `${gameState.shipped}箱`;
+  document.getElementById('lifeDisplay').textContent = gameState.mode === 'practice' ? '∞' : '♥'.repeat(Math.max(0, gameState.lives));
+  updateFeverUI();
+}
+
+function updateFeverUI() {
+  const pct = Math.round(gameState.feverGauge);
+  document.getElementById('feverPercent').textContent = gameState.feverActive ? 'FEVER 2倍!' : `${pct}%`;
+  document.getElementById('feverBar').style.width = `${pct}%`;
+}
+
+function spawnFloatingText(laneIdx, text, color) {
+  const fx = document.getElementById('fxLayer');
+  const el = document.createElement('div');
+  el.className = 'floating-text font-black text-xs sm:text-sm whitespace-nowrap';
+  el.style.left = `${laneIdx * 20 + 10}%`;
+  el.style.top = '65%';
+  el.style.transform = 'translateX(-50%)';
+  el.style.color = color;
+  el.textContent = text;
+  fx.appendChild(el);
+  setTimeout(() => el.remove(), 900);
+}
+
+/**
+ * ============================================================================
+ * 9. 野菜図鑑（48種）＆ 称号ギャラリー（20種）＆ モーダル制御
+ * ============================================================================
+ */
+function checkTitleUnlocks() {
+  TITLES.forEach(t => {
+    if (!saveData.unlockedTitles.includes(t.id) && t.check(saveData)) {
+      saveData.unlockedTitles.push(t.id);
+      sessionNewTitles.push(t);
+    }
+  });
+}
+
+function updateHeaderAndStatsUI() {
+  const eq = TITLES.find(t => t.id === saveData.equippedTitle) || TITLES[0];
+  document.getElementById('equippedTitleDisplay').textContent = eq.name;
+  document.getElementById('headerDexBadge').textContent = `${Object.keys(saveData.dexCorrect).length}/${VEGGIES.length}`;
+  document.getElementById('headerTitleBadge').textContent = `${saveData.unlockedTitles.length}/${TITLES.length}`;
+  document.getElementById('startHighScore').textContent = saveData.highScore.toLocaleString();
+}
+
+function filterDex(famFilter) {
+  document.querySelectorAll('.dex-tab').forEach(btn => {
+    const isMatch = String(btn.dataset.fam) === String(famFilter);
+    btn.className = isMatch
+      ? 'dex-tab active px-3 py-1 rounded-lg text-xs font-black bg-emerald-500 text-slate-950 cursor-pointer'
+      : 'dex-tab px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer';
+  });
+  renderEncyclopedia(famFilter);
+}
+
+function renderEncyclopedia(famFilter) {
+  const grid = document.getElementById('dexGrid');
+  const list = famFilter === 'ALL' ? VEGGIES : VEGGIES.filter(v => v.fam === Number(famFilter));
+
+  grid.innerHTML = list.map(v => {
+    const correctCount = saveData.dexCorrect[v.id] || 0;
+    const isCleared = correctCount > 0;
+    const fam = FAMILIES[v.fam];
+    return `
+      <div class="rounded-xl p-2.5 border ${isCleared ? 'bg-slate-900/90 border-slate-700' : 'bg-slate-950/70 border-slate-800/80'} flex flex-col justify-between gap-1.5">
+        <div class="flex items-center justify-between gap-1">
+          <span class="px-2 py-0.5 rounded text-[10px] font-black border ${fam.badgeBg}">${fam.name}</span>
+          <span class="text-[10px] font-bold ${isCleared ? 'text-emerald-400' : 'text-slate-500'}">
+            ${isCleared ? `★仕分け ${correctCount}回` : '未仕分け'}
+          </span>
+        </div>
+        <div class="flex items-center gap-2.5 my-1">
+          <div class="w-12 h-12 shrink-0">${v.svg()}</div>
+          <div class="min-w-0">
+            <div class="text-sm font-black text-white leading-tight">${v.name}</div>
+            <div class="text-[10px] font-bold text-slate-400">${v.sub}</div>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-300 leading-snug bg-slate-950/60 p-1.5 rounded-lg border border-slate-800/80">
+          ${v.tip}
+        </p>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderTitlesGallery() {
+  const grid = document.getElementById('titlesGrid');
+  grid.innerHTML = TITLES.map(t => {
+    const unlocked = saveData.unlockedTitles.includes(t.id);
+    const equipped = saveData.equippedTitle === t.id;
+    return `
+      <div onclick="${unlocked ? `equipTitle('${t.id}')` : ''}" class="rounded-xl p-3 border transition flex items-center justify-between gap-3 ${
+        equipped
+          ? 'bg-amber-500/20 border-amber-400 cursor-pointer'
+          : unlocked
+            ? 'bg-slate-900/90 border-slate-700 hover:border-amber-400/60 cursor-pointer'
+            : 'bg-slate-950/60 border-slate-800 opacity-60'
+      }">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+            unlocked ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-500'
+          }">
+            <i class="fa-solid ${unlocked ? t.icon : 'fa-lock'} text-base"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-black ${unlocked ? 'text-white' : 'text-slate-400'} truncate">${t.name}</span>
+              ${equipped ? '<span class="px-1.5 py-0.2 rounded bg-amber-400 text-slate-950 text-[9px] font-black">装備中</span>' : ''}
+            </div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${t.desc}</div>
+          </div>
+        </div>
+        <div class="shrink-0 text-xs font-black ${unlocked ? 'text-amber-300' : 'text-slate-600'}">
+          ${unlocked ? '解放済' : '未解放'}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function equipTitle(titleId) {
+  if (!saveData.unlockedTitles.includes(titleId)) return;
+  saveData.equippedTitle = titleId;
+  persistSaveData();
+  updateHeaderAndStatsUI();
+  renderTitlesGallery();
+  sfx.correct(3);
+}
+
+function openModal(id) {
+  if (gameState.running && !gameState.paused) {
+    togglePause();
+  }
+  if (id === 'modalEncyclopedia') renderEncyclopedia('ALL');
+  if (id === 'modalTitles') renderTitlesGallery();
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.add('hidden');
+}
+
+/**
+ * ============================================================================
+ * 10. キーボード入力イベント
+ * ============================================================================
+ */
+window.addEventListener('keydown', (e) => {
+  // モーダルが開いているときはEscapeで閉じる
+  if (e.key === 'Escape') {
+    ['modalEncyclopedia', 'modalTitles', 'modalRules'].forEach(closeModal);
+    return;
+  }
+  if (!gameState.running) return;
+
+  if (e.key === 'p' || e.key === 'P') {
+    togglePause();
+    return;
+  }
+  if (gameState.paused) return;
+
+  switch (e.key) {
+    case 'ArrowLeft':
+    case 'a':
+    case 'A':
+      e.preventDefault();
+      moveLane(-1);
+      break;
+    case 'ArrowRight':
+    case 'd':
+    case 'D':
+      e.preventDefault();
+      moveLane(1);
+      break;
+    case 'ArrowDown':
+    case 's':
+    case 'S':
+      e.preventDefault();
+      softDropStep();
+      break;
+    case ' ':
+    case 'ArrowUp':
+    case 'w':
+    case 'W':
+      e.preventDefault();
+      hardDrop();
+      break;
+    case 'c':
+    case 'C':
+    case 'Shift':
+      e.preventDefault();
+      holdVeggie();
+      break;
+    case '1': case '2': case '3': case '4': case '5':
+      e.preventDefault();
+      selectLaneAndDrop(Number(e.key) - 1);
+      break;
+  }
+});
+</script>
+</body>
+</html>
